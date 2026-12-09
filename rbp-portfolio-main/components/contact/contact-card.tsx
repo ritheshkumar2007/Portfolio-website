@@ -1,0 +1,171 @@
+"use client";
+
+import { Github, Instagram, Mail } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { ContactCardCtas } from "./contact-card-ctas";
+import { Magnetic } from "@/components/ui/magnetic";
+import { profile } from "@/lib/config";
+import { ShaderFlow } from "../shaders/shader-flow";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const CARD_FADE_MASK =
+  "radial-gradient(ellipse 90% 110% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 40%, rgba(0,0,0,0.7) 70%, rgba(0,0,0,0.4) 90%, rgba(0,0,0,0.15) 100%)";
+
+export function ContactCard(): ReactNode {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <section id="contact" className="mx-auto my-12 w-full max-w-275 scroll-mt-28 px-6 sm:my-20 sm:px-10">
+      <motion.div
+        initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.75, ease: EASE }}
+        className="will-change-transform"
+      >
+        <div className="relative w-full overflow-hidden rounded-4xl border border-foreground/8 bg-background p-1.5 shadow-sm">
+          <div className="relative w-full overflow-hidden rounded-[1.6rem]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
+              style={{
+                WebkitMaskImage: CARD_FADE_MASK,
+                maskImage: CARD_FADE_MASK,
+              }}
+            >
+              <ShaderFlow scale={3} brightness={3}/>
+            </div>
+
+            <div className="relative grid gap-8 p-6 sm:gap-10 sm:p-7 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-6 md:p-6">
+              <div className="flex flex-col gap-5">
+                <h2 className="font-serif text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
+                  Let&rsquo;s connect
+                </h2>
+                <p className="max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-foreground/65 sm:text-[22px] mb-6">
+                  Open to freelance projects, internships, and collaborative
+                  opportunities in Chennai and remotely.
+                </p>
+                <ContactCardCtas />
+              </div>
+
+              <div className="border-foreground/8 flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border bg-background p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-center gap-3 opacity-75">
+                  <Magnetic strength={0.22}>
+                    <SocialIcon
+                      href={`mailto:${profile.email}`}
+                      label="Email"
+                      lucideIcon={Mail}
+                    />
+                  </Magnetic>
+                  <Magnetic strength={0.22}>
+                    <SocialIcon
+                      href={profile.socials.github}
+                      label="GitHub"
+                      lucideIcon={Github}
+                    />
+                  </Magnetic>
+                  <Magnetic strength={0.22}>
+                    <SocialIcon
+                      href={profile.socials.linkedin}
+                      label="LinkedIn"
+                      imageSrc="/linkedin.svg"
+                    />
+                  </Magnetic>
+                  <Magnetic strength={0.22}>
+                    <SocialIcon
+                      href={profile.socials.whatsapp}
+                      label="WhatsApp"
+                      lucideIcon={WhatsAppIcon}
+                    />
+                  </Magnetic>
+                  <Magnetic strength={0.22}>
+                    <SocialIcon
+                      href={profile.socials.instagram}
+                      label="Instagram"
+                      lucideIcon={Instagram}
+                    />
+                  </Magnetic>
+                </div>
+                <div className="flex flex-col items-center gap-1 text-center">
+                  <p className="text-[13px] tracking-tight text-foreground/70">
+                    2026 &copy; {profile.name}
+                  </p>
+                  <p className="text-[12px] tracking-tight text-foreground/45">
+                    All Rights Reserved.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+function SocialIcon({
+  href,
+  label,
+  lucideIcon: LucideIcon,
+  imageSrc,
+}: {
+  href: string;
+  label: string;
+  lucideIcon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  imageSrc?: string;
+}): ReactNode {
+  const isExternal = href.startsWith("http");
+  const props = isExternal
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      className="border-foreground/8 hover:border-foreground/15 focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-background text-foreground/70 transition-colors hover:text-foreground"
+      {...props}
+    >
+      {LucideIcon ? (
+        <LucideIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+      ) : imageSrc ? (
+        <Image
+          src={imageSrc}
+          alt=""
+          width={14}
+          height={14}
+          aria-hidden="true"
+          className="max-h-[14px] max-w-[14px] object-contain dark:invert"
+        />
+      ) : null}
+    </Link>
+  );
+}
+
+function WhatsAppIcon({
+  className,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}): ReactNode {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+    </svg>
+  );
+}

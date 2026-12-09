@@ -19,7 +19,10 @@ export const metadata: Metadata = createMetadata({
 
 export default function HomePage(): ReactNode {
   return (
-    <main id="main-content" className="flex flex-1 flex-col gap-20 sm:gap-28">
+    <main
+      id="main-content"
+      className="flex flex-1 flex-col gap-16 pt-[5.5rem] sm:gap-24 sm:pt-[6.5rem] lg:gap-28"
+    >
       <Hero />
       <Projects withHeadline />
 
@@ -28,17 +31,17 @@ export default function HomePage(): ReactNode {
           <PolaroidStrip />
         </section>
 
-        <section className="mx-auto w-full max-w-[1040px] px-6 pt-16 pb-10 sm:px-8 sm:pt-24 sm:pb-12">
+        <section className="mx-auto w-full max-w-[1080px] px-4 pt-12 pb-10 sm:px-6 sm:pt-20 sm:pb-12 lg:px-8">
           <FadeIn delay={0.5}>
-            <div className="rounded-4xl border border-foreground/5 bg-foreground/1.5 p-8 sm:p-12 dark:bg-foreground/3">
-              <h2 className="font-serif text-[1.75rem] font-medium tracking-tight text-foreground sm:text-[2.25rem] lg:text-[2.5rem]">
+            <div className="rounded-4xl border border-foreground/5 bg-foreground/1.5 p-6 sm:p-10 lg:p-12 dark:bg-foreground/3">
+              <h2 className="font-serif text-[1.75rem] font-medium tracking-tight text-foreground sm:text-[2.125rem] lg:text-[2.5rem]">
                 Hello! I&rsquo;m{" "}
                 <span className="border-b border-foreground/30 pb-0.5">
                   Rithesh Kumar
                 </span>
                 .
               </h2>
-              <div className="mt-8 max-w-[75ch] space-y-6 text-[17px] leading-[1.7] tracking-tight text-foreground/75 sm:text-[18px]">
+              <div className="mt-6 space-y-5 text-[16px] leading-[1.7] tracking-tight text-foreground/75 sm:mt-8 sm:space-y-6 sm:text-[18px] lg:max-w-[72ch]">
                 <p>
                   A{" "}
                   <strong className="font-semibold text-foreground">
@@ -81,10 +84,10 @@ export default function HomePage(): ReactNode {
           </FadeIn>
         </section>
 
-        <section className="mx-auto w-full max-w-[1040px] scroll-mt-28 px-6 pb-8 sm:px-8 sm:pb-12">
+        <section className="mx-auto w-full max-w-[1080px] scroll-mt-28 px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8">
           <FadeIn delay={0.1}>
-            <div className="flex flex-col gap-10">
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.3fr_1fr] md:items-start">
+            <div className="flex flex-col gap-8 sm:gap-10">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.25fr_1fr] md:items-start md:gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
                 <Experience />
                 <Education />
               </div>

@@ -28,7 +28,7 @@ export function HeroCtas(): ReactNode {
           <Magnetic strength={0.2}>
             <a
               href="#projects"
-              className="border border-foreground/5 focus-ring group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-background px-5 py-2.5 text-sm font-medium text-foreground shadow-2xl transition-colors hover:bg-foreground/4"
+              className="border border-foreground/5 focus-ring group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-background px-5 py-2.5 text-sm font-medium text-foreground shadow-2xl transition-colors hover:bg-foreground/4"
             >
               View Projects
               <ArrowRight

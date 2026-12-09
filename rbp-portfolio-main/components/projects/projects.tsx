@@ -124,7 +124,7 @@ export function Projects({
 
   return (
     <section id="projects" className="relative w-full scroll-mt-28">
-      <div className="mx-auto w-full max-w-275 px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8">
         {withHeadline ? (
           <FadeIn className="flex flex-col items-center gap-5 pt-0 pb-10 text-center sm:pt-2 sm:pb-12">
             <h2 className="font-serif text-[2.5rem] font-medium leading-[1.05] tracking-tight text-foreground md:text-[3rem] lg:text-[3.5rem]">

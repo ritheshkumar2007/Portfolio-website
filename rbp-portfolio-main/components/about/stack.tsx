@@ -235,7 +235,7 @@ export function Stack(): ReactNode {
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
           aria-label="Reset stack"
-          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors"
+          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
         >
           <RotateCcw
             className="h-4 w-4"

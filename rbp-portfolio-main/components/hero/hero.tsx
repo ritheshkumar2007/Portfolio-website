@@ -67,7 +67,7 @@ export function Hero(): ReactNode {
     <section id="home" ref={heroRef} className="relative w-full">
       <motion.div
         style={reducedMotion ? {} : { opacity, scale, y }}
-        className="mx-auto w-full max-w-275 px-6 pt-44 pb-6 will-change-transform sm:px-10 sm:pt-56 sm:pb-8"
+        className="mx-auto w-full max-w-[1080px] px-4 pt-8 pb-6 will-change-transform sm:px-6 sm:pt-14 sm:pb-8 lg:px-8"
       >
         <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-8">
           <div className="flex flex-col gap-4">
@@ -83,9 +83,9 @@ export function Hero(): ReactNode {
               />
             </p>
 
-            <h1 className="text-[2.75rem] font-medium leading-[1.05] tracking-tight text-foreground md:text-[2.5rem] lg:text-[3.65rem]">
+            <h1 className="text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground sm:text-[3rem] lg:text-[3.65rem]">
               {HEADLINE_LINES.map((words, lineIndex) => (
-                <span key={lineIndex} className="block whitespace-nowrap">
+                <span key={lineIndex} className="block sm:whitespace-nowrap">
                   {words.map((word, wordIndex) => (
                     <span key={word}>
                       <MaskedWord
@@ -100,7 +100,7 @@ export function Hero(): ReactNode {
               ))}
             </h1>
 
-            <p className="max-w-[34ch] text-[22px] leading-[1.4] tracking-tight text-foreground/65">
+            <p className="max-w-[34ch] text-[18px] leading-[1.45] tracking-tight text-foreground/65 sm:text-[22px] sm:leading-[1.4]">
               {SUBTITLE_WORDS.map((word, i) => (
                 <span key={`${word}-${i}`}>
                   <MaskedWord

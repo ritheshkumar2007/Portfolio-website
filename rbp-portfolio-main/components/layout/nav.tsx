@@ -90,7 +90,7 @@ function NavThemeToggle(): ReactNode {
           : "Toggle theme"
       }
       aria-pressed={mounted ? isDark : undefined}
-      className="focus-ring relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-background ring-1 ring-foreground/8 transition-colors"
+      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-background ring-1 ring-foreground/8 transition-colors"
     >
       <span aria-hidden="true" className="relative h-4 w-4">
         <Sun
@@ -161,19 +161,25 @@ export function Nav(): ReactNode {
   }, []);
 
   useLayoutEffect(() => {
-    const list = listRef.current;
-    const activeEl =
-      activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
-    if (!list || !activeEl) {
-      setPillRect(null);
-      return;
-    }
-    const listRect = list.getBoundingClientRect();
-    const itemRect = activeEl.getBoundingClientRect();
-    setPillRect({
-      x: itemRect.left - listRect.left,
-      width: itemRect.width,
-    });
+    const updatePill = (): void => {
+      const list = listRef.current;
+      const activeEl =
+        activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
+      if (!list || !activeEl) {
+        setPillRect(null);
+        return;
+      }
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      setPillRect({
+        x: itemRect.left - listRect.left,
+        width: itemRect.width,
+      });
+    };
+
+    updatePill();
+    window.addEventListener("resize", updatePill, { passive: true });
+    return () => window.removeEventListener("resize", updatePill);
   }, [activeIndex]);
 
   useEffect(() => {
@@ -185,10 +191,10 @@ export function Nav(): ReactNode {
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed left-1/2 top-5 z-[100] -translate-x-1/2"
+      className="fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-1rem)] -translate-x-1/2 sm:top-5"
     >
-      <div className="flex items-center gap-1 rounded-full border border-foreground/8 bg-background/80 p-1.5 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
-        <ul ref={listRef} className="relative flex items-center gap-1">
+      <div className="flex items-center gap-0.5 rounded-full border border-foreground/8 bg-background/80 p-1 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
+        <ul ref={listRef} className="relative flex items-center gap-0.5 sm:gap-1">
           {pillRect && (
             <motion.span
               aria-hidden="true"
@@ -218,7 +224,7 @@ export function Nav(): ReactNode {
                     href={item.href}
                     onClick={() => setActiveIndex(index)}
                     aria-current={isActive ? "location" : undefined}
-                    className="focus-ring relative inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300"
+                    className="focus-ring relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:px-4 sm:text-sm"
                   >
                     <span
                       className={

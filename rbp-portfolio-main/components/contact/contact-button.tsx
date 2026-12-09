@@ -49,7 +49,7 @@ export function ContactButton(): ReactNode {
       }
       transition={{ layout: { duration: 0.55, ease: EASE } }}
       style={{ borderRadius: 12 }}
-      className="focus-ring relative inline-flex h-11 cursor-pointer items-center justify-center bg-foreground px-5 text-sm font-medium text-background"
+      className="focus-ring relative inline-flex h-11 max-w-full cursor-pointer items-center justify-center overflow-hidden bg-foreground px-4 text-sm font-medium text-background sm:px-5"
     >
       <motion.span
         layout="position"

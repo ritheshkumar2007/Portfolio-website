@@ -20,7 +20,7 @@ export function ContactCard(): ReactNode {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section id="contact" className="mx-auto my-12 w-full max-w-275 scroll-mt-28 px-6 sm:my-20 sm:px-10">
+    <section id="contact" className="mx-auto my-12 w-full max-w-[1080px] scroll-mt-28 px-4 sm:my-20 sm:px-6 lg:px-8">
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -53,8 +53,8 @@ export function ContactCard(): ReactNode {
                 <ContactCardCtas />
               </div>
 
-              <div className="border-foreground/8 flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border bg-background p-6 sm:p-8">
-                <div className="flex flex-wrap items-center justify-center gap-3 opacity-75">
+              <div className="border-foreground/8 flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border bg-background p-5 sm:p-8">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 opacity-75 sm:gap-3">
                   <Magnetic strength={0.22}>
                     <SocialIcon
                       href={`mailto:${profile.email}`}

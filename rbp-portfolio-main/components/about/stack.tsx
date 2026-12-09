@@ -120,13 +120,15 @@ export function Stack(): ReactNode {
       World.add(world, [floor, leftWall, rightWall]);
 
       const states: ChipState[] = CHIPS.map((chip, i) => {
-        const dim = dims[i] ?? { w: 120, h: 36 };
+        const dim = dims[i] ?? { w: 110, h: 34 };
         const { w, h } = dim;
         const halfW = w / 2;
         const minX = WALL_PAD + halfW + 4;
         const maxX = width - WALL_PAD - halfW - 4;
-        const x = minX + Math.random() * Math.max(1, maxX - minX);
-        const y = -80 - i * 60 - Math.random() * 120;
+        const spread = (i % 3) / 2;
+        const t = Math.max(0, Math.min(1, spread + (Math.random() - 0.5) * 0.25));
+        const x = minX + t * Math.max(1, maxX - minX);
+        const y = -50 - Math.floor(i / 3) * 50 - Math.random() * 24;
         const body = Bodies.rectangle(x, y, w, h, {
           chamfer: { radius: CHIP_RADIUS },
           restitution: 0.35,
@@ -201,6 +203,13 @@ export function Stack(): ReactNode {
           x: newW - WALL_PAD + wallThickness / 2,
           y: newH / 2,
         });
+        for (const s of states) {
+          const minBodyX = WALL_PAD + s.width / 2 + 2;
+          const maxBodyX = Math.max(minBodyX, newW - WALL_PAD - s.width / 2 - 2);
+          if (s.body.position.x > maxBodyX) {
+            Body.setPosition(s.body, { x: maxBodyX, y: s.body.position.y });
+          }
+        }
         width = newW;
         height = newH;
       };
@@ -230,7 +239,7 @@ export function Stack(): ReactNode {
         </h3>
       </div>
 
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-40 overflow-hidden rounded-4xl border sm:h-64">
+      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-72 overflow-hidden rounded-4xl border sm:h-64">
         <button
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
@@ -281,7 +290,7 @@ export function Stack(): ReactNode {
 function ChipPill({ chip }: { chip: Chip }): ReactNode {
   return (
     <div
-      className="dark:ring-1 dark:ring-white/15 inline-flex items-center gap-2 p-1 pr-2 text-[15px] font-medium tracking-tight sm:text-[16px]"
+      className="dark:ring-1 dark:ring-white/15 inline-flex items-center gap-1.5 p-1 pr-2 text-[13px] font-medium tracking-tight sm:gap-2 sm:text-[16px]"
       style={{
         backgroundColor: chip.bg,
         color: chip.fg,
@@ -289,7 +298,7 @@ function ChipPill({ chip }: { chip: Chip }): ReactNode {
       }}
     >
       <span
-        className="inline-flex h-8 w-8 items-center justify-center bg-white/95"
+        className="inline-flex h-7 w-7 items-center justify-center bg-white/95 sm:h-8 sm:w-8"
         style={{ borderRadius: `${ICON_RADIUS}px` }}
         aria-hidden="true"
       >
@@ -298,7 +307,7 @@ function ChipPill({ chip }: { chip: Chip }): ReactNode {
           alt=""
           width={18}
           height={18}
-          className="h-5 w-5"
+          className="h-4 w-4 sm:h-5 sm:w-5"
           draggable={false}
         />
       </span>

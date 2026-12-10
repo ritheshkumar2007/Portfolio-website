@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Chip = {
@@ -54,6 +55,7 @@ type ChipState = {
 };
 
 export function Stack(): ReactNode {
+  const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement | null>(null);
   const chipRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -237,6 +239,40 @@ export function Stack(): ReactNode {
         <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
           Stack
         </h3>
+      </div>
+
+      <div
+        aria-label="Tech stack showcase"
+        className="stack-marquee border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative overflow-hidden rounded-3xl border py-2.5"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+        }}
+      >
+        <div className="stack-marquee-track gap-2 px-2">
+          {(reducedMotion ? CHIPS : [...CHIPS, ...CHIPS]).map((chip, i) => (
+            <motion.div
+              key={`${chip.label}-${i}`}
+              whileHover={reducedMotion ? {} : { y: -2 }}
+              transition={{ type: "spring", stiffness: 360, damping: 22 }}
+              className="group border-foreground/8 bg-background inline-flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground/85 sm:text-[14px]"
+            >
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-white/95 p-1 transition-transform duration-200 will-change-transform group-hover:scale-[1.12]">
+                <img
+                  src={chip.iconUrl ?? `https://cdn.simpleicons.org/${chip.slug}`}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="h-4 w-4"
+                  draggable={false}
+                />
+              </span>
+              <span>{chip.label}</span>
+            </motion.div>
+          ))}
+        </div>
       </div>
 
       <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-72 overflow-hidden rounded-4xl border sm:h-64">

@@ -1,8 +1,10 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 type Entry = {
   company: string;
@@ -32,6 +34,7 @@ const ROW_HEIGHT = 64;
 const ROW_GAP = 8;
 
 export function Experience(): ReactNode {
+  const reducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const collapsedHeight =
     Math.floor(COLLAPSED_COUNT) * ROW_HEIGHT +
@@ -59,10 +62,18 @@ export function Experience(): ReactNode {
           style={{ overflow: "hidden" }}
         >
           <ul className="flex flex-col gap-2">
-            {ENTRIES.map((entry) => (
-              <li
+            {ENTRIES.map((entry, index) => (
+              <motion.li
                 key={`${entry.company}-${entry.period}`}
-                className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
+                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.5,
+                  delay: reducedMotion ? 0 : index * 0.08,
+                  ease: EASE,
+                }}
+                className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2 will-change-transform"
                 style={{ minHeight: ROW_HEIGHT }}
               >
                 <CompanyLogo entry={entry} />
@@ -76,7 +87,7 @@ export function Experience(): ReactNode {
                     <span className="text-foreground/55">{entry.period}</span>
                   </span>
                 </div>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </motion.div>

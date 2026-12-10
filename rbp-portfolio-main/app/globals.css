@@ -327,12 +327,12 @@ html[data-theme-anim="1"]::view-transition-new(root) {
   position: absolute;
   inset: 0;
   transform: scale(1);
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .project-card:hover .project-card__image-inner {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
 .project-card__spotlight {
@@ -351,4 +351,32 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 
 .project-card:hover .project-card__spotlight {
   opacity: 1;
+}
+
+@keyframes stack-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.stack-marquee-track {
+  animation: stack-marquee 28s linear infinite;
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.stack-marquee:hover .stack-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
 }

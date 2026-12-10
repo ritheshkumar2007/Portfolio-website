@@ -1,17 +1,11 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { motion } from "motion/react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
+
 import { Magnetic } from "@/components/ui/magnetic";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
 
 type NavItem = {
   label: string;
@@ -25,6 +19,8 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: "About", href: "#about", sectionId: "about" },
   { label: "Contact", href: "#contact", sectionId: "contact" },
 ];
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function useIsMounted(): boolean {
   return useSyncExternalStore(
@@ -79,9 +75,11 @@ function NavThemeToggle(): ReactNode {
   };
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={toggleTheme}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.95 }}
       aria-label={
         mounted
           ? isDark
@@ -108,19 +106,13 @@ function NavThemeToggle(): ReactNode {
           }`}
         />
       </span>
-    </button>
+    </motion.button>
   );
 }
 
 export function Nav(): ReactNode {
-  const listRef = useRef<HTMLUListElement>(null);
-  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [pillRect, setPillRect] = useState<{
-    x: number;
-    width: number;
-  } | null>(null);
-  const [hasMeasured, setHasMeasured] = useState(false);
 
   useEffect(() => {
     let raf = 0;
@@ -160,89 +152,58 @@ export function Nav(): ReactNode {
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const updatePill = (): void => {
-      const list = listRef.current;
-      const activeEl =
-        activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
-      if (!list || !activeEl) {
-        setPillRect(null);
-        return;
-      }
-      const listRect = list.getBoundingClientRect();
-      const itemRect = activeEl.getBoundingClientRect();
-      setPillRect({
-        x: itemRect.left - listRect.left,
-        width: itemRect.width,
-      });
-    };
-
-    updatePill();
-    window.addEventListener("resize", updatePill, { passive: true });
-    return () => window.removeEventListener("resize", updatePill);
-  }, [activeIndex]);
-
-  useEffect(() => {
-    if (!pillRect) return;
-    const id = requestAnimationFrame(() => setHasMeasured(true));
-    return () => cancelAnimationFrame(id);
-  }, [pillRect]);
-
   return (
-    <nav
+    <motion.nav
       aria-label="Primary navigation"
-      className="fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-1rem)] -translate-x-1/2 sm:top-5"
+      initial={reducedMotion ? false : { opacity: 0, y: -24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className="fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-1rem)] -translate-x-1/2 will-change-transform sm:top-5"
     >
-      <div className="flex items-center gap-0.5 rounded-full border border-foreground/8 bg-background/80 p-1 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
-        <ul ref={listRef} className="relative flex items-center gap-0.5 sm:gap-1">
-          {pillRect && (
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ x: pillRect.x, width: pillRect.width }}
-              transition={
-                hasMeasured
-                  ? { type: "spring", stiffness: 380, damping: 32 }
-                  : { duration: 0 }
-              }
-              style={{ left: 0, top: 0, bottom: 0 }}
-              className="absolute rounded-full bg-foreground/5 ring-1 ring-foreground/8"
-            />
-          )}
-          {NAV_ITEMS.map((item, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <li
-                key={item.href}
-                ref={(el) => {
-                  itemRefs.current[index] = el;
-                }}
-                className="relative"
-              >
-                <Magnetic strength={0.18}>
-                  <a
-                    href={item.href}
-                    onClick={() => setActiveIndex(index)}
-                    aria-current={isActive ? "location" : undefined}
-                    className="focus-ring relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:px-4 sm:text-sm"
-                  >
-                    <span
-                      className={
-                        isActive
-                          ? "relative z-10 text-foreground"
-                          : "relative z-10 text-foreground/60 hover:text-foreground"
-                      }
+      <LayoutGroup id="primary-nav">
+        <div className="flex items-center gap-0.5 rounded-full border border-foreground/8 bg-background/80 p-1 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
+          <ul className="relative flex items-center gap-0.5 sm:gap-1">
+            {NAV_ITEMS.map((item, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <li key={item.href} className="relative">
+                  <Magnetic strength={0.18}>
+                    <a
+                      href={item.href}
+                      onClick={() => setActiveIndex(index)}
+                      aria-current={isActive ? "location" : undefined}
+                      className="focus-ring relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:px-4 sm:text-sm"
                     >
-                      {item.label}
-                    </span>
-                  </a>
-                </Magnetic>
-              </li>
-            );
-          })}
-        </ul>
-        <NavThemeToggle />
-      </div>
-    </nav>
+                      {isActive && (
+                        <motion.span
+                          layoutId="activeNav"
+                          aria-hidden="true"
+                          transition={
+                            reducedMotion
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 380, damping: 32 }
+                          }
+                          className="absolute inset-0 rounded-full bg-foreground/5 ring-1 ring-foreground/8"
+                        />
+                      )}
+                      <span
+                        className={
+                          isActive
+                            ? "relative z-10 text-foreground"
+                            : "relative z-10 text-foreground/60 hover:text-foreground"
+                        }
+                      >
+                        {item.label}
+                      </span>
+                    </a>
+                  </Magnetic>
+                </li>
+              );
+            })}
+          </ul>
+          <NavThemeToggle />
+        </div>
+      </LayoutGroup>
+    </motion.nav>
   );
 }

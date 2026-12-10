@@ -1,4 +1,9 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 type Entry = {
   school: string;
@@ -18,6 +23,8 @@ const ENTRIES: Entry[] = [
 const ROW_HEIGHT = 64;
 
 export function Education(): ReactNode {
+  const reducedMotion = useReducedMotion();
+
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
@@ -25,10 +32,18 @@ export function Education(): ReactNode {
       </h3>
       <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative rounded-4xl border p-2 sm:p-4">
         <ul className="flex flex-col gap-2">
-          {ENTRIES.map((entry) => (
-            <li
+          {ENTRIES.map((entry, index) => (
+            <motion.li
               key={`${entry.school}-${entry.period}`}
-              className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                duration: 0.5,
+                delay: reducedMotion ? 0 : index * 0.08,
+                ease: EASE,
+              }}
+              className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2 will-change-transform"
               style={{ minHeight: ROW_HEIGHT }}
             >
               <SchoolLogo entry={entry} />
@@ -42,7 +57,7 @@ export function Education(): ReactNode {
                   <span className="text-foreground/55">{entry.period}</span>
                 </span>
               </div>
-            </li>
+            </motion.li>
           ))}
         </ul>
       </div>

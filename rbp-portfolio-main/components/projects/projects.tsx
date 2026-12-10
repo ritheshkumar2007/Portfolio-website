@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  ArrowUpRight,
   Code2,
   Folder,
   Network,
@@ -205,9 +206,9 @@ function ProjectCard({
       className="h-full will-change-transform"
     >
       <motion.article
-        initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+        initial={reducedMotion ? false : { opacity: 0, y: 32 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{
           duration: 0.65,
           delay: reducedMotion ? 0 : Math.min(index * 0.08, 0.28),
@@ -216,7 +217,7 @@ function ProjectCard({
         onPointerMove={handlePointerMove}
         data-cursor-hover
         data-cursor-shape="card"
-        className="project-card relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-3xl border border-foreground/8 bg-background p-3 sm:p-3.5"
+        className="project-card group relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-3xl border border-foreground/8 bg-background p-3 sm:p-3.5"
       >
         <span aria-hidden="true" className="project-card__spotlight" />
 
@@ -227,6 +228,10 @@ function ProjectCard({
           <span className="text-sm font-medium tracking-tight text-foreground">
             {project.iconLabel}
           </span>
+          <ArrowUpRight
+            className="ml-auto h-4 w-4 text-foreground/40 transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground/80"
+            aria-hidden="true"
+          />
         </header>
 
         <div

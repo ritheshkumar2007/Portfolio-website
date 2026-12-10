@@ -14,13 +14,13 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "
 const PHOTOS = [
   {
     id: "a",
-    rotate: -4,
+    rotate: -3,
     src: "/polaroid-1.webp",
     alt: "Rithesh Kumar waving at his desk",
   },
   {
     id: "b",
-    rotate: 3,
+    rotate: 2,
     src: "/polaroid-2.webp",
     alt: "Minimalist desk workspace with laptop and lamp",
   },
@@ -32,13 +32,13 @@ const PHOTOS = [
   },
   {
     id: "d",
-    rotate: 4,
+    rotate: 3,
     src: "/polaroid-4.webp",
     alt: "Kanchipuram, India — IST (UTC+5:30), Open to Remote",
   },
   {
     id: "e",
-    rotate: -3,
+    rotate: -2.5,
     src: "/polaroid-5-v2.webp",
     alt: "B.E. Computer Science at Madras Engineering College",
   },
@@ -61,6 +61,7 @@ function CollectorCard({
   index: number;
   reducedMotion: boolean | null;
 }): ReactNode {
+  const [hovered, setHovered] = useState(false);
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
   const counterRotate = useMotionValue(0);
@@ -86,17 +87,19 @@ function CollectorCard({
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
 
+    setHovered(true);
     rotateX.set((0.5 - y) * 16);
     rotateY.set((x - 0.5) * 16);
     counterRotate.set(-photo.rotate);
     lift.set(-6);
-    scale.set(1.02);
+    scale.set(1.07);
     spotlight.set(1);
     event.currentTarget.style.setProperty("--spot-x", `${x * 100}%`);
     event.currentTarget.style.setProperty("--spot-y", `${y * 100}%`);
   };
 
   const handlePointerLeave = (): void => {
+    setHovered(false);
     rotateX.set(0);
     rotateY.set(0);
     counterRotate.set(0);
@@ -108,6 +111,7 @@ function CollectorCard({
   return (
     <motion.div
       className="collector-card-entry"
+      style={{ zIndex: hovered ? 20 : 1 }}
       custom={index}
       variants={{
         hidden: { opacity: 0, y: 38, rotate: photo.rotate + (index % 2 ? -7 : 7) },

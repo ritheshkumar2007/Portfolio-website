@@ -43,13 +43,29 @@ export function ContactCard(): ReactNode {
 
             <div className="relative grid gap-8 p-6 sm:gap-10 sm:p-7 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-6 md:p-6">
               <div className="flex flex-col gap-5">
-                <h2 className="font-serif text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
+                <motion.h2
+                  initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.6, ease: EASE }}
+                  className="font-serif text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground will-change-transform sm:text-[2.75rem] lg:text-[3.25rem]"
+                >
                   Let&rsquo;s connect
-                </h2>
-                <p className="max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-foreground/65 sm:text-[22px] mb-6">
+                </motion.h2>
+                <motion.p
+                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: reducedMotion ? 0 : 0.08,
+                    ease: EASE,
+                  }}
+                  className="mb-6 max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-foreground/65 will-change-transform sm:text-[22px]"
+                >
                   Open to freelance projects, internships, and collaborative
                   opportunities in Chennai and remotely.
-                </p>
+                </motion.p>
                 <ContactCardCtas />
               </div>
 
@@ -119,30 +135,38 @@ function SocialIcon({
   lucideIcon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   imageSrc?: string;
 }): ReactNode {
+  const reducedMotion = useReducedMotion();
   const isExternal = href.startsWith("http");
   const props = isExternal
     ? { target: "_blank", rel: "noopener noreferrer" }
     : {};
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      className="border-foreground/8 hover:border-foreground/15 focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-background text-foreground/70 transition-colors hover:text-foreground"
-      {...props}
+    <motion.div
+      whileHover={reducedMotion ? {} : { scale: 1.02, y: -2 }}
+      whileTap={reducedMotion ? {} : { scale: 0.97 }}
+      transition={{ type: "spring", stiffness: 400, damping: 24 }}
+      className="inline-flex will-change-transform"
     >
-      {LucideIcon ? (
-        <LucideIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
-      ) : imageSrc ? (
-        <Image
-          src={imageSrc}
-          alt=""
-          width={14}
-          height={14}
-          aria-hidden="true"
-          className="max-h-[14px] max-w-[14px] object-contain dark:invert"
-        />
-      ) : null}
-    </Link>
+      <Link
+        href={href}
+        aria-label={label}
+        className="border-foreground/8 hover:border-foreground/20 focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-background text-foreground/70 transition-colors hover:text-foreground"
+        {...props}
+      >
+        {LucideIcon ? (
+          <LucideIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+        ) : imageSrc ? (
+          <Image
+            src={imageSrc}
+            alt=""
+            width={14}
+            height={14}
+            aria-hidden="true"
+            className="max-h-[14px] max-w-[14px] object-contain dark:invert"
+          />
+        ) : null}
+      </Link>
+    </motion.div>
   );
 }
 

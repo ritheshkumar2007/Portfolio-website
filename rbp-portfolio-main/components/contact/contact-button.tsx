@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -11,6 +11,7 @@ const EMAIL = profile.email;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function ContactButton(): ReactNode {
+  const reducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -47,7 +48,12 @@ export function ContactButton(): ReactNode {
       aria-label={
         copied ? "Email copied" : open ? `Copy ${EMAIL}` : "Show email"
       }
-      transition={{ layout: { duration: 0.55, ease: EASE } }}
+      whileHover={reducedMotion ? {} : { scale: 1.02 }}
+      whileTap={reducedMotion ? {} : { scale: 0.97 }}
+      transition={{
+        layout: { duration: 0.55, ease: EASE },
+        scale: { type: "spring", stiffness: 400, damping: 25 },
+      }}
       style={{ borderRadius: 12 }}
       className="focus-ring relative inline-flex h-11 max-w-full cursor-pointer items-center justify-center overflow-hidden bg-foreground px-4 text-sm font-medium text-background sm:px-5"
     >

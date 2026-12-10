@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 
 export default function ProjectsPage(): ReactNode {
@@ -11,9 +12,9 @@ export default function ProjectsPage(): ReactNode {
     <main className="flex min-h-screen items-center justify-center px-6">
       <p className="text-sm text-foreground/65">
         Redirecting to{" "}
-        <a href="/#projects" className="underline">
+        <Link href="/#projects" className="underline">
           Projects
-        </a>
+        </Link>
         …
       </p>
     </main>

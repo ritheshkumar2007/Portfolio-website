@@ -6,13 +6,29 @@ import {
   useReducedMotion,
   useSpring,
 } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 
 const SPRING = { damping: 30, stiffness: 120, mass: 0.5 };
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribeFinePointer(cb: () => void): () => void {
+  const mq = window.matchMedia(FINE_POINTER_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getFinePointerSnapshot(): boolean {
+  return window.matchMedia(FINE_POINTER_QUERY).matches;
+}
 
 export function MistCursor(): ReactNode {
   const reducedMotion = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
+  const finePointer = useSyncExternalStore(
+    subscribeFinePointer,
+    getFinePointerSnapshot,
+    () => false
+  );
+  const enabled = !reducedMotion && finePointer;
 
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
@@ -20,18 +36,7 @@ export function MistCursor(): ReactNode {
   const springY = useSpring(y, SPRING);
 
   useEffect(() => {
-    if (reducedMotion) {
-      setEnabled(false);
-      return;
-    }
-
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (!finePointer.matches) {
-      setEnabled(false);
-      return;
-    }
-
-    setEnabled(true);
+    if (!enabled) return;
 
     const handlePointerMove = (e: PointerEvent): void => {
       if (e.pointerType !== "mouse") return;
@@ -54,7 +59,7 @@ export function MistCursor(): ReactNode {
         handlePointerLeave,
       );
     };
-  }, [reducedMotion, x, y]);
+  }, [enabled, x, y]);
 
   if (!enabled) return null;
 

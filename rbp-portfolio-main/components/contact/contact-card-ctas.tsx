@@ -16,7 +16,7 @@ export function ContactCardCtas(): ReactNode {
         transition={{ layout: { duration: 0.55, ease: EASE } }}
         className="mt-2 flex flex-wrap items-center gap-3"
       >
-        <Magnetic strength={0.2}>
+        <Magnetic strength={0.2} maxOffset={6}>
           <ContactButton />
         </Magnetic>
       </motion.div>

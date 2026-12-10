@@ -77,7 +77,7 @@ export function PageBackdrop(): ReactNode {
             ? {}
             : { x: springX, y: springY, rotate: springTilt, scale: 1.06 }
         }
-        className="absolute inset-0 opacity-50 will-change-transform md:opacity-100"
+        className="absolute inset-0 opacity-35 will-change-transform md:opacity-45 dark:opacity-50 dark:md:opacity-100"
       >
         <ShaderFlow brightness={3} iterations={10} flowSpeed={[0, 0.1]} />
       </motion.div>
@@ -85,7 +85,7 @@ export function PageBackdrop(): ReactNode {
       {!reducedMotion && (
         <motion.div
           style={{ background: silkSheen }}
-          className="absolute inset-0"
+          className="hidden dark:block absolute inset-0"
         />
       )}
     </div>

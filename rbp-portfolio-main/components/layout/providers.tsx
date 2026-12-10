@@ -1,9 +1,11 @@
 "use client";
 
 import { ReducedMotionProvider } from "@/lib/motion";
-import { MistCursor } from "@/components/layout/mist-cursor";
+import { CurtainProvider } from "@/components/layout/curtain-context";
+import { MagneticCursor } from "@/components/layout/magnetic-cursor";
 import { ScrollProgressBar } from "@/components/layout/scroll-progress";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { SplitCurtain } from "@/components/layout/split-curtain";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
@@ -16,9 +18,12 @@ export function Providers({ children }: { children: ReactNode }): ReactNode {
       disableTransitionOnChange
     >
       <ReducedMotionProvider>
-        <ScrollProgressBar />
-        <SmoothScroll>{children}</SmoothScroll>
-        <MistCursor />
+        <CurtainProvider>
+          <SplitCurtain />
+          <ScrollProgressBar />
+          <SmoothScroll>{children}</SmoothScroll>
+          <MagneticCursor />
+        </CurtainProvider>
       </ReducedMotionProvider>
     </ThemeProvider>
   );

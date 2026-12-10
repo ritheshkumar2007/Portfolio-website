@@ -1,7 +1,17 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Chip = {
@@ -46,6 +56,14 @@ const CHIPS: Chip[] = [
 const CHIP_RADIUS = 14;
 const ICON_RADIUS = 10;
 const WALL_PAD = 16;
+
+const ROW_TOP_CHIPS = CHIPS.slice(0, 7);
+const ROW_BOTTOM_CHIPS = CHIPS.slice(7);
+
+function wrapRange(min: number, max: number, value: number): number {
+  const rangeSize = max - min;
+  return ((((value - min) % rangeSize) + rangeSize) % rangeSize) + min;
+}
 
 type ChipState = {
   chip: Chip;
@@ -241,46 +259,14 @@ export function Stack(): ReactNode {
         </h3>
       </div>
 
-      <div
-        aria-label="Tech stack showcase"
-        className="stack-marquee border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative overflow-hidden rounded-3xl border py-2.5"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-          maskImage:
-            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-        }}
-      >
-        <div className="stack-marquee-track gap-2 px-2">
-          {(reducedMotion ? CHIPS : [...CHIPS, ...CHIPS]).map((chip, i) => (
-            <motion.div
-              key={`${chip.label}-${i}`}
-              whileHover={reducedMotion ? {} : { y: -2 }}
-              transition={{ type: "spring", stiffness: 360, damping: 22 }}
-              className="group border-foreground/8 bg-background inline-flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground/85 sm:text-[14px]"
-            >
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-white/95 p-1 transition-transform duration-200 will-change-transform group-hover:scale-[1.12]">
-                <img
-                  src={chip.iconUrl ?? `https://cdn.simpleicons.org/${chip.slug}`}
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="h-4 w-4"
-                  draggable={false}
-                />
-              </span>
-              <span>{chip.label}</span>
-            </motion.div>
-          ))}
-        </div>
-      </div>
+      <DualStackMarquee reducedMotion={reducedMotion} />
 
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative h-72 overflow-hidden rounded-4xl border sm:h-64">
+      <div className="relative h-72 overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle sm:h-64 dark:border-foreground/5 dark:bg-foreground/5">
         <button
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
           aria-label="Reset stack"
-          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors"
+          className="focus-ring absolute top-3 right-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(10,10,10,0.12)] bg-surface text-foreground shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] dark:border-foreground/8 dark:bg-background dark:text-foreground/70 dark:shadow-none dark:hover:text-foreground"
         >
           <RotateCcw
             className="h-4 w-4"
@@ -323,10 +309,151 @@ export function Stack(): ReactNode {
   );
 }
 
+function DualStackMarquee({
+  reducedMotion,
+}: {
+  reducedMotion: boolean | null;
+}): ReactNode {
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+
+  if (reducedMotion) {
+    return (
+      <div
+        aria-label="Tech stack showcase"
+        className="relative overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-3 dark:border-foreground/5 dark:bg-foreground/5"
+      >
+        <div className="flex flex-wrap gap-2">
+          {CHIPS.map((chip) => (
+            <MarqueeChip key={chip.label} chip={chip} reducedMotion />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-label="Tech stack showcase"
+      className="relative flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle py-2.5 dark:border-foreground/5 dark:bg-foreground/5"
+      style={{
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+        maskImage:
+          "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+      }}
+    >
+      <VelocityMarqueeRow
+        chips={ROW_TOP_CHIPS}
+        baseVelocity={-2.1}
+        scrollVelocity={scrollVelocity}
+      />
+      <VelocityMarqueeRow
+        chips={ROW_BOTTOM_CHIPS}
+        baseVelocity={2.1}
+        scrollVelocity={scrollVelocity}
+      />
+    </div>
+  );
+}
+
+function VelocityMarqueeRow({
+  chips,
+  baseVelocity,
+  scrollVelocity,
+}: {
+  chips: Chip[];
+  baseVelocity: number;
+  scrollVelocity: MotionValue<number>;
+}): ReactNode {
+  const baseX = useMotionValue(0);
+  const hoveredRef = useRef(false);
+  const pauseFactorRef = useRef(1);
+
+  const smoothVelocity = useSpring(scrollVelocity, {
+    damping: 50,
+    stiffness: 400,
+  });
+  const velocityBoost = useTransform(smoothVelocity, (v) =>
+    Math.min(1.8, Math.abs(v) / 600),
+  );
+
+  useAnimationFrame((_, delta) => {
+    const dt = Math.min(delta, 50) / 1000;
+    const targetPause = hoveredRef.current ? 0 : 1;
+    pauseFactorRef.current +=
+      (targetPause - pauseFactorRef.current) * Math.min(1, dt * 7);
+
+    const speedMultiplier = (1 + velocityBoost.get()) * pauseFactorRef.current;
+    baseX.set(baseX.get() + baseVelocity * speedMultiplier * dt);
+  });
+
+  const x = useTransform(baseX, (v) => `${wrapRange(-50, 0, v)}%`);
+  const half = [...chips, ...chips];
+
+  return (
+    <div
+      onMouseEnter={() => {
+        hoveredRef.current = true;
+      }}
+      onMouseLeave={() => {
+        hoveredRef.current = false;
+      }}
+      className="relative overflow-hidden py-0.5"
+    >
+      <motion.div style={{ x }} className="flex w-max will-change-transform">
+        {[0, 1].map((halfIdx) => (
+          <div
+            key={halfIdx}
+            aria-hidden={halfIdx === 1}
+            className="flex shrink-0 items-center gap-2 pr-2"
+          >
+            {half.map((chip, idx) => (
+              <MarqueeChip
+                key={`${halfIdx}-${idx}-${chip.label}`}
+                chip={chip}
+                reducedMotion={false}
+              />
+            ))}
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+function MarqueeChip({
+  chip,
+  reducedMotion,
+}: {
+  chip: Chip;
+  reducedMotion: boolean;
+}): ReactNode {
+  return (
+    <motion.div
+      whileHover={reducedMotion ? {} : { y: -2 }}
+      transition={{ type: "spring", stiffness: 360, damping: 22 }}
+      className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[rgba(10,10,10,0.08)] bg-surface px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors hover:border-[rgba(10,10,10,0.2)] sm:text-[14px] dark:border-foreground/8 dark:bg-background dark:text-foreground/85 dark:shadow-none dark:hover:border-white/20"
+    >
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F1F3F5] p-1 ring-1 ring-[rgba(10,10,10,0.06)] transition-transform duration-200 will-change-transform group-hover:scale-[1.12] dark:bg-white/95 dark:ring-0">
+        <img
+          src={chip.iconUrl ?? `https://cdn.simpleicons.org/${chip.slug}`}
+          alt=""
+          width={16}
+          height={16}
+          className="h-4 w-4"
+          draggable={false}
+        />
+      </span>
+      <span>{chip.label}</span>
+    </motion.div>
+  );
+}
+
 function ChipPill({ chip }: { chip: Chip }): ReactNode {
   return (
     <div
-      className="dark:ring-1 dark:ring-white/15 inline-flex items-center gap-1.5 p-1 pr-2 text-[13px] font-medium tracking-tight sm:gap-2 sm:text-[16px]"
+      className="ring-1 ring-black/10 dark:ring-white/15 inline-flex items-center gap-1.5 p-1 pr-2 text-[13px] font-medium tracking-tight sm:gap-2 sm:text-[16px]"
       style={{
         backgroundColor: chip.bg,
         color: chip.fg,

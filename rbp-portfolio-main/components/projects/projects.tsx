@@ -12,7 +12,9 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
+  useVelocity,
   type MotionValue,
 } from "motion/react";
 import Image from "next/image";
@@ -115,10 +117,14 @@ export function Projects({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const { scrollYProgress } = useScroll({
+  const { scrollY, scrollYProgress } = useScroll({
     target: gridRef,
     offset: ["start end", "end start"],
   });
+
+  const scrollVelocity = useVelocity(scrollY);
+  const rawSkewY = useTransform(scrollVelocity, [-2000, 0, 2000], [-2, 0, 2]);
+  const skewY = useSpring(rawSkewY, { stiffness: 300, damping: 30 });
 
   const leftColY = useTransform(scrollYProgress, [0, 1], [18, -18]);
   const rightColY = useTransform(scrollYProgress, [0, 1], [-18, 18]);
@@ -131,7 +137,7 @@ export function Projects({
             <h2 className="font-serif text-[2.5rem] font-medium leading-[1.05] tracking-tight text-foreground md:text-[3rem] lg:text-[3.5rem]">
               My projects
             </h2>
-            <p className="max-w-[33ch] text-[18px] leading-[1.45] tracking-tight text-foreground/65 sm:text-[20px]">
+            <p className="max-w-[33ch] text-[18px] leading-[1.45] tracking-tight text-muted-foreground sm:text-[20px]">
               From playful experiments to thoughtful systems, a look at the
               work I&rsquo;m proud to have shipped.
             </p>
@@ -147,6 +153,7 @@ export function Projects({
               key={project.id}
               project={project}
               index={index}
+              skewY={reducedMotion ? undefined : skewY}
               parallaxY={
                 !reducedMotion && isDesktop
                   ? index % 2 === 0
@@ -163,7 +170,7 @@ export function Projects({
           <div className="mt-12 flex justify-center sm:mt-16">
             <Link
               href="/projects"
-              className="border border-foreground/8 focus-ring group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5"
+              className="focus-ring group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[rgba(10,10,10,0.12)] bg-surface px-5 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] hover:bg-surface-subtle dark:border-foreground/8 dark:bg-background dark:shadow-none dark:hover:bg-foreground/5"
             >
               View all projects
               <ArrowRight
@@ -181,11 +188,13 @@ export function Projects({
 function ProjectCard({
   project,
   index,
+  skewY,
   parallaxY,
   reducedMotion,
 }: {
   project: Project;
   index: number;
+  skewY?: MotionValue<number> | undefined;
   parallaxY?: MotionValue<number> | undefined;
   reducedMotion: boolean | null;
 }): ReactNode {
@@ -202,7 +211,14 @@ function ProjectCard({
 
   return (
     <motion.div
-      style={parallaxY ? { y: parallaxY } : {}}
+      style={
+        reducedMotion
+          ? {}
+          : {
+              ...(parallaxY ? { y: parallaxY } : {}),
+              ...(skewY ? { skewY } : {}),
+            }
+      }
       className="h-full will-change-transform"
     >
       <motion.article
@@ -215,51 +231,66 @@ function ProjectCard({
           ease: EASE,
         }}
         onPointerMove={handlePointerMove}
-        data-cursor-hover
-        data-cursor-shape="card"
-        className="project-card group relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-3xl border border-foreground/8 bg-background p-3 sm:p-3.5"
+        data-cursor="project"
+        className="project-card group relative flex h-full cursor-pointer flex-col gap-4 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-3 sm:p-3.5 dark:border-white/10 dark:bg-background"
       >
         <span aria-hidden="true" className="project-card__spotlight" />
 
         <header className="relative z-10 flex items-center gap-2.5 px-1 pt-2">
-          <span className="border-foreground/10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-background">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(10,10,10,0.08)] bg-surface-subtle dark:border-foreground/10 dark:bg-background">
             <Icon className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
           </span>
           <span className="text-sm font-medium tracking-tight text-foreground">
             {project.iconLabel}
           </span>
           <ArrowUpRight
-            className="ml-auto h-4 w-4 text-foreground/40 transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground/80"
+            className="ml-auto h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground"
             aria-hidden="true"
           />
         </header>
 
-        <div
-          className="project-card__image ring-foreground/5 relative z-10 w-full overflow-hidden rounded-2xl bg-foreground/5 ring-1"
+        <motion.div
+          initial={
+            reducedMotion
+              ? false
+              : { clipPath: "inset(12% 0% 12% 0% round 16px)" }
+          }
+          whileInView={{ clipPath: "inset(0% 0% 0% 0% round 16px)" }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.85, delay: 0.08, ease: EASE }}
+          className="project-card__image relative z-10 w-full overflow-hidden rounded-2xl bg-surface-subtle ring-1 ring-[rgba(10,10,10,0.08)] dark:bg-foreground/5 dark:ring-foreground/5"
           style={{ aspectRatio: project.imageRatio }}
         >
-          <div className="project-card__image-inner">
-            <Image
-              src={project.image}
-              alt={project.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 540px, (min-width: 768px) 45vw, 100vw"
-              className="object-cover"
-              priority={index < 2}
-            />
-          </div>
-        </div>
+          <motion.div
+            initial={reducedMotion ? false : { scale: 1.15 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.9, delay: 0.08, ease: EASE }}
+            className="h-full w-full will-change-transform"
+          >
+            <div className="project-card__image-inner">
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                fill
+                sizes="(min-width: 1024px) 540px, (min-width: 768px) 45vw, 100vw"
+                className="object-cover"
+                priority={index < 2}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
 
         <div className="relative z-10 flex flex-col gap-2.5 px-1 pb-1">
           <h3 className="text-[20px] font-medium leading-[1.2] tracking-tight text-foreground sm:text-[22px]">
             {project.title}
           </h3>
-          <p className="text-[14px] leading-normal tracking-tight text-foreground/65 sm:text-[15px]">
+          <p className="text-[14px] leading-normal tracking-tight text-muted-foreground sm:text-[15px]">
             {project.description}
           </p>
         </div>
 
-        <p className="relative z-10 mt-auto px-1 pb-2 text-[12px] tracking-tight text-foreground/50">
+        <p className="relative z-10 mt-auto px-1 pb-2 text-[12px] tracking-tight text-muted-foreground">
           {project.meta}
         </p>
       </motion.article>

@@ -88,7 +88,7 @@ function NavThemeToggle(): ReactNode {
           : "Toggle theme"
       }
       aria-pressed={mounted ? isDark : undefined}
-      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-background ring-1 ring-foreground/8 transition-colors"
+      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(10,10,10,0.08)] bg-surface transition-colors hover:bg-surface-subtle dark:border-white/12 dark:bg-background dark:hover:bg-white/10"
     >
       <span aria-hidden="true" className="relative h-4 w-4">
         <Sun
@@ -161,7 +161,7 @@ export function Nav(): ReactNode {
       className="fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-1rem)] -translate-x-1/2 will-change-transform sm:top-5"
     >
       <LayoutGroup id="primary-nav">
-        <div className="flex items-center gap-0.5 rounded-full border border-foreground/8 bg-background/80 p-1 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
+        <div className="flex items-center gap-0.5 rounded-full border border-[rgba(10,10,10,0.08)] bg-[rgba(255,255,255,0.86)] p-1 shadow-[0_8px_24px_-6px_rgba(10,10,10,0.08)] backdrop-blur-md dark:border-white/12 dark:bg-background/80 dark:shadow-sm dark:supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
           <ul className="relative flex items-center gap-0.5 sm:gap-1">
             {NAV_ITEMS.map((item, index) => {
               const isActive = index === activeIndex;
@@ -183,14 +183,14 @@ export function Nav(): ReactNode {
                               ? { duration: 0 }
                               : { type: "spring", stiffness: 380, damping: 32 }
                           }
-                          className="absolute inset-0 rounded-full bg-foreground/5 ring-1 ring-foreground/8"
+                          className="absolute inset-0 rounded-full bg-[#F1F3F5] ring-1 ring-[rgba(10,10,10,0.08)] dark:bg-foreground/10 dark:ring-white/10"
                         />
                       )}
                       <span
                         className={
                           isActive
                             ? "relative z-10 text-foreground"
-                            : "relative z-10 text-foreground/60 hover:text-foreground"
+                            : "relative z-10 text-muted-foreground hover:text-foreground"
                         }
                       >
                         {item.label}

@@ -8,15 +8,17 @@ import {
 } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
 
-const SPRING = { stiffness: 300, damping: 22, mass: 0.4 };
+const SPRING = { stiffness: 350, damping: 22, mass: 0.4 };
 
 export function Magnetic({
   children,
   strength = 0.25,
+  maxOffset = 6,
   className,
 }: {
   children: ReactNode;
   strength?: number;
+  maxOffset?: number;
   className?: string;
 }): ReactNode {
   const reducedMotion = useReducedMotion();
@@ -30,8 +32,8 @@ export function Magnetic({
     const rect = e.currentTarget.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
-    x.set(dx * strength);
-    y.set(dy * strength);
+    x.set(Math.max(-maxOffset, Math.min(maxOffset, dx * strength)));
+    y.set(Math.max(-maxOffset, Math.min(maxOffset, dy * strength)));
   };
 
   const handlePointerLeave = (): void => {
@@ -44,7 +46,7 @@ export function Magnetic({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={reducedMotion ? {} : { x: springX, y: springY }}
-      className={`inline-flex ${className ?? ""}`}
+      className={`inline-flex will-change-transform ${className ?? ""}`}
     >
       {children}
     </motion.div>

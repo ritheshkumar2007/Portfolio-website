@@ -28,11 +28,11 @@ export function ContactCard(): ReactNode {
         transition={{ duration: 0.75, ease: EASE }}
         className="will-change-transform"
       >
-        <div className="relative w-full overflow-hidden rounded-4xl border border-foreground/8 bg-background p-1.5 shadow-sm">
+        <div className="relative w-full overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgba(10,10,10,0.1)] dark:border-foreground/8 dark:bg-background dark:shadow-sm">
           <div className="relative w-full overflow-hidden rounded-[1.6rem]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
+              className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-25"
               style={{
                 WebkitMaskImage: CARD_FADE_MASK,
                 maskImage: CARD_FADE_MASK,
@@ -61,7 +61,7 @@ export function ContactCard(): ReactNode {
                     delay: reducedMotion ? 0 : 0.08,
                     ease: EASE,
                   }}
-                  className="mb-6 max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-foreground/65 will-change-transform sm:text-[22px]"
+                  className="mb-6 max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-muted-foreground will-change-transform sm:text-[22px]"
                 >
                   Open to freelance projects, internships, and collaborative
                   opportunities in Chennai and remotely.
@@ -69,37 +69,37 @@ export function ContactCard(): ReactNode {
                 <ContactCardCtas />
               </div>
 
-              <div className="border-foreground/8 flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border bg-background p-5 sm:p-8">
-                <div className="flex flex-wrap items-center justify-center gap-2.5 opacity-75 sm:gap-3">
-                  <Magnetic strength={0.22}>
+              <div className="flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-5 sm:p-8 dark:border-foreground/8 dark:bg-background">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                  <Magnetic strength={0.22} maxOffset={6}>
                     <SocialIcon
                       href={`mailto:${profile.email}`}
                       label="Email"
                       lucideIcon={Mail}
                     />
                   </Magnetic>
-                  <Magnetic strength={0.22}>
+                  <Magnetic strength={0.22} maxOffset={6}>
                     <SocialIcon
                       href={profile.socials.github}
                       label="GitHub"
                       lucideIcon={Github}
                     />
                   </Magnetic>
-                  <Magnetic strength={0.22}>
+                  <Magnetic strength={0.22} maxOffset={6}>
                     <SocialIcon
                       href={profile.socials.linkedin}
                       label="LinkedIn"
                       imageSrc="/linkedin.svg"
                     />
                   </Magnetic>
-                  <Magnetic strength={0.22}>
+                  <Magnetic strength={0.22} maxOffset={6}>
                     <SocialIcon
                       href={profile.socials.whatsapp}
                       label="WhatsApp"
                       lucideIcon={WhatsAppIcon}
                     />
                   </Magnetic>
-                  <Magnetic strength={0.22}>
+                  <Magnetic strength={0.22} maxOffset={6}>
                     <SocialIcon
                       href={profile.socials.instagram}
                       label="Instagram"
@@ -108,10 +108,10 @@ export function ContactCard(): ReactNode {
                   </Magnetic>
                 </div>
                 <div className="flex flex-col items-center gap-1 text-center">
-                  <p className="text-[13px] tracking-tight text-foreground/70">
+                  <p className="text-[13px] tracking-tight text-foreground/80">
                     2026 &copy; {profile.name}
                   </p>
-                  <p className="text-[12px] tracking-tight text-foreground/45">
+                  <p className="text-[12px] tracking-tight text-muted-foreground">
                     All Rights Reserved.
                   </p>
                 </div>
@@ -143,14 +143,14 @@ function SocialIcon({
   return (
     <motion.div
       whileHover={reducedMotion ? {} : { scale: 1.02, y: -2 }}
-      whileTap={reducedMotion ? {} : { scale: 0.97 }}
+      whileTap={reducedMotion ? {} : { scale: 0.96 }}
       transition={{ type: "spring", stiffness: 400, damping: 24 }}
       className="inline-flex will-change-transform"
     >
       <Link
         href={href}
         aria-label={label}
-        className="border-foreground/8 hover:border-foreground/20 focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border bg-background text-foreground/70 transition-colors hover:text-foreground"
+        className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#0A0A0A] bg-surface text-[#0A0A0A] shadow-[0_1px_3px_rgba(10,10,10,0.06)] transition-colors hover:bg-[#0A0A0A]/5 dark:border-foreground/15 dark:bg-background dark:text-foreground/80 dark:shadow-none dark:hover:border-foreground/35 dark:hover:text-foreground"
         {...props}
       >
         {LucideIcon ? (

@@ -48,7 +48,7 @@ export function Experience(): ReactNode {
         Experience
       </h3>
       <div
-        className={`border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative overflow-hidden rounded-4xl border px-2 pt-2 sm:px-4 sm:pt-4 ${
+        className={`relative overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle px-2 pt-2 dark:border-foreground/5 dark:bg-foreground/5 sm:px-4 sm:pt-4 ${
           open || hiddenCount <= 0 ? "pb-2 sm:pb-4" : "pb-0"
         }`}
       >
@@ -73,7 +73,7 @@ export function Experience(): ReactNode {
                   delay: reducedMotion ? 0 : index * 0.08,
                   ease: EASE,
                 }}
-                className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2 will-change-transform"
+                className="flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:border-foreground/5 dark:bg-background dark:shadow-none"
                 style={{ minHeight: ROW_HEIGHT }}
               >
                 <CompanyLogo entry={entry} />
@@ -81,10 +81,10 @@ export function Experience(): ReactNode {
                   <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
                     {entry.company}
                   </span>
-                  <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
+                  <span className="text-muted-foreground mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
                     {entry.role}
-                    <span className="text-foreground/30 mx-2">•</span>
-                    <span className="text-foreground/55">{entry.period}</span>
+                    <span className="text-foreground/35 mx-2">•</span>
+                    <span className="text-muted-foreground">{entry.period}</span>
                   </span>
                 </div>
               </motion.li>

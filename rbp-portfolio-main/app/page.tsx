@@ -12,11 +12,16 @@ import { createMetadata, siteConfig } from "@/lib/metadata";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = createMetadata({
-  title: "Portfolio",
-  description: `Welcome to ${siteConfig.name}. ${siteConfig.description}`,
-  path: "/",
-});
+export const metadata: Metadata = {
+  ...createMetadata({
+    title: "Rithesh's Portfolio",
+    description: `Welcome to ${siteConfig.name}. ${siteConfig.description}`,
+    path: "/",
+  }),
+  title: {
+    absolute: "Rithesh's Portfolio",
+  },
+};
 
 export default function HomePage(): ReactNode {
   return (

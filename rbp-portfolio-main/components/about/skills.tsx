@@ -27,7 +27,7 @@ export function Skills(): ReactNode {
       <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
         What I do
       </h3>
-      <div className="rounded-4xl border border-foreground/5 bg-foreground/2 p-3 sm:p-4 lg:p-5 dark:bg-foreground/5">
+      <div className="rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-3 sm:p-4 lg:p-5 dark:border-foreground/5 dark:bg-foreground/5">
         <div className="flex flex-wrap gap-2 sm:gap-3">
           {SKILLS.map((skill, index) => (
             <motion.span
@@ -44,7 +44,7 @@ export function Skills(): ReactNode {
                 },
                 y: { type: "spring", stiffness: 360, damping: 20 },
               }}
-              className="inline-block cursor-default rounded-full border border-foreground/8 bg-background px-3 py-1.5 text-[13px] tracking-tight text-foreground/85 will-change-transform sm:px-4 sm:py-2 sm:text-[15px]"
+              className="inline-block cursor-default rounded-full border border-[rgba(10,10,10,0.08)] bg-surface px-3 py-1.5 text-[13px] tracking-tight text-foreground shadow-[0_1px_2px_rgba(10,10,10,0.04)] will-change-transform hover:border-[rgba(10,10,10,0.2)] sm:px-4 sm:py-2 sm:text-[15px] dark:border-foreground/8 dark:bg-background dark:text-foreground/85 dark:shadow-none dark:hover:border-white/20"
             >
               {skill}
             </motion.span>

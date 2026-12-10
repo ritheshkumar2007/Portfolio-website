@@ -49,7 +49,7 @@ export function ContactButton(): ReactNode {
         copied ? "Email copied" : open ? `Copy ${EMAIL}` : "Show email"
       }
       whileHover={reducedMotion ? {} : { scale: 1.02 }}
-      whileTap={reducedMotion ? {} : { scale: 0.97 }}
+      whileTap={reducedMotion ? {} : { scale: 0.96 }}
       transition={{
         layout: { duration: 0.55, ease: EASE },
         scale: { type: "spring", stiffness: 400, damping: 25 },

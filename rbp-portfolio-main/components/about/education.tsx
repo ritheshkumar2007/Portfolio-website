@@ -30,7 +30,7 @@ export function Education(): ReactNode {
       <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
         Education
       </h3>
-      <div className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 relative rounded-4xl border p-2 sm:p-4">
+      <div className="relative rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-2 sm:p-4 dark:border-foreground/5 dark:bg-foreground/5">
         <ul className="flex flex-col gap-2">
           {ENTRIES.map((entry, index) => (
             <motion.li
@@ -43,7 +43,7 @@ export function Education(): ReactNode {
                 delay: reducedMotion ? 0 : index * 0.08,
                 ease: EASE,
               }}
-              className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2 will-change-transform"
+              className="flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:border-foreground/5 dark:bg-background dark:shadow-none"
               style={{ minHeight: ROW_HEIGHT }}
             >
               <SchoolLogo entry={entry} />
@@ -51,10 +51,10 @@ export function Education(): ReactNode {
                 <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
                   {entry.school}
                 </span>
-                <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
+                <span className="text-muted-foreground mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
                   {entry.degree}
-                  <span className="text-foreground/30 mx-2">•</span>
-                  <span className="text-foreground/55">{entry.period}</span>
+                  <span className="text-foreground/35 mx-2">•</span>
+                  <span className="text-muted-foreground">{entry.period}</span>
                 </span>
               </div>
             </motion.li>
@@ -69,7 +69,7 @@ function SchoolLogo({ entry }: { entry: Entry }): ReactNode {
   const initials = entry.school.charAt(0);
   return (
     <span
-      className="border-foreground/15 inline-flex h-12 w-12 shrink-0 items-center justify-center border"
+      className="inline-flex h-12 w-12 shrink-0 items-center justify-center border border-[rgba(10,10,10,0.12)] bg-surface-subtle dark:border-foreground/15 dark:bg-transparent"
       aria-hidden="true"
       style={{ borderRadius: 14 }}
     >
@@ -83,7 +83,7 @@ function SchoolLogo({ entry }: { entry: Entry }): ReactNode {
           draggable={false}
         />
       ) : (
-        <span className="text-foreground/60 text-[18px] font-semibold tracking-tight">
+        <span className="text-[18px] font-semibold tracking-tight text-foreground/80 dark:text-foreground/60">
           {initials}
         </span>
       )}

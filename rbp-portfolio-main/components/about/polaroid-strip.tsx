@@ -9,7 +9,15 @@ import {
   useTransform,
 } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 const PHOTOS = [
   {
@@ -52,16 +60,39 @@ const PHOTOS = [
 
 const SPRING = { stiffness: 120, damping: 18, mass: 0.7 };
 
+function subscribeMobileQuery(callback: () => void): () => void {
+  const mql = window.matchMedia("(max-width: 767px)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getMobileSnapshot(): boolean {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getMobileServerSnapshot(): boolean {
+  return false;
+}
+
 function CollectorCard({
   photo,
   index,
   reducedMotion,
+  isDraggable,
+  constraintsRef,
+  stackZ,
+  onBringToFront,
 }: {
   photo: (typeof PHOTOS)[number];
   index: number;
   reducedMotion: boolean | null;
+  isDraggable: boolean;
+  constraintsRef: RefObject<HTMLDivElement | null>;
+  stackZ: number;
+  onBringToFront: (id: string) => void;
 }): ReactNode {
   const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
   const counterRotate = useMotionValue(0);
@@ -82,7 +113,7 @@ function CollectorCard({
   });
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>): void => {
-    if (reducedMotion || event.pointerType !== "mouse") return;
+    if (reducedMotion || event.pointerType !== "mouse" || dragging) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width;
     const y = (event.clientY - bounds.top) / bounds.height;
@@ -100,6 +131,7 @@ function CollectorCard({
 
   const handlePointerLeave = (): void => {
     setHovered(false);
+    if (dragging) return;
     rotateX.set(0);
     rotateY.set(0);
     counterRotate.set(0);
@@ -108,10 +140,31 @@ function CollectorCard({
     spotlight.set(0);
   };
 
+  const handleDragStart = (): void => {
+    setDragging(true);
+    onBringToFront(photo.id);
+    rotateX.set(0);
+    rotateY.set(0);
+    counterRotate.set(-photo.rotate);
+    lift.set(-8);
+    scale.set(1.08);
+    spotlight.set(0.6);
+  };
+
+  const handleDragEnd = (): void => {
+    setDragging(false);
+    counterRotate.set(0);
+    lift.set(0);
+    scale.set(1);
+    spotlight.set(0);
+  };
+
+  const effectiveZ = dragging ? stackZ + 50 : Math.max(stackZ, hovered ? 20 : 1);
+
   return (
     <motion.div
       className="collector-card-entry"
-      style={{ zIndex: hovered ? 20 : 1 }}
+      style={{ zIndex: effectiveZ }}
       custom={index}
       variants={{
         hidden: { opacity: 0, y: 38, rotate: photo.rotate + (index % 2 ? -7 : 7) },
@@ -124,11 +177,31 @@ function CollectorCard({
       }}
     >
       <motion.div
-        className="collector-card"
-        data-cursor-hover
-        data-cursor-shape="card"
+        className={
+          isDraggable
+            ? "collector-card cursor-grab active:cursor-grabbing"
+            : "collector-card"
+        }
+        data-cursor="drag"
+        onPointerDown={() => onBringToFront(photo.id)}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        {...(isDraggable
+          ? {
+              drag: true,
+              dragConstraints: constraintsRef,
+              dragElastic: 0.2,
+              dragMomentum: true,
+              dragTransition: {
+                power: 0.42,
+                timeConstant: 240,
+                bounceStiffness: 260,
+                bounceDamping: 22,
+              },
+              onDragStart: handleDragStart,
+              onDragEnd: handleDragEnd,
+            }
+          : {})}
         style={{
           rotateX: springRotateX,
           rotateY: springRotateY,
@@ -161,7 +234,13 @@ function CollectorCard({
 export function PolaroidStrip(): ReactNode {
   const stripRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useSyncExternalStore(
+    subscribeMobileQuery,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  );
+  const topZRef = useRef(25);
+  const [zMap, setZMap] = useState<Record<string, number>>({});
   const { scrollYProgress } = useScroll({
     target: stripRef,
     offset: ["start end", "end start"],
@@ -179,16 +258,16 @@ export function PolaroidStrip(): ReactNode {
     mass: 0.8,
   });
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
-    const updateIsMobile = (): void => setIsMobile(mediaQuery.matches);
-    updateIsMobile();
-    mediaQuery.addEventListener("change", updateIsMobile);
-    return () => mediaQuery.removeEventListener("change", updateIsMobile);
+  const bringToFront = useCallback((id: string): void => {
+    topZRef.current += 1;
+    const nextZ = topZRef.current;
+    setZMap((prev) => (prev[id] === nextZ ? prev : { ...prev, [id]: nextZ }));
   }, []);
 
+  const isDraggable = !reducedMotion && !isMobile;
+
   return (
-    <div className="collector-strip-shell" ref={stripRef}>
+    <div className="collector-strip-shell py-4 md:py-8" ref={stripRef}>
       <motion.div
         className="collector-strip"
         style={{
@@ -205,6 +284,10 @@ export function PolaroidStrip(): ReactNode {
             photo={photo}
             index={index}
             reducedMotion={reducedMotion}
+            isDraggable={isDraggable}
+            constraintsRef={stripRef}
+            stackZ={zMap[photo.id] ?? 1}
+            onBringToFront={bringToFront}
           />
         ))}
       </motion.div>

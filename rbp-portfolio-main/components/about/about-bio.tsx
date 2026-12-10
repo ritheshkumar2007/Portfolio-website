@@ -21,18 +21,18 @@ export function AboutBio(): ReactNode {
 
   return (
     <section className="mx-auto w-full max-w-[1080px] px-4 pt-12 pb-10 sm:px-6 sm:pt-20 sm:pb-12 lg:px-8">
-      <div className="rounded-4xl border border-foreground/5 bg-foreground/1.5 p-6 sm:p-10 lg:p-12 dark:bg-foreground/3">
+      <div className="rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface p-6 shadow-[0_4px_20px_-6px_rgba(10,10,10,0.06)] sm:p-10 lg:p-12 dark:border-foreground/5 dark:bg-foreground/3 dark:shadow-none">
         <motion.h2
           {...itemProps(0)}
           className="font-serif text-[1.75rem] font-medium tracking-tight text-foreground will-change-transform sm:text-[2.125rem] lg:text-[2.5rem]"
         >
           Hello! I&rsquo;m{" "}
-          <span className="border-b border-foreground/30 pb-0.5">
+          <span className="border-b border-foreground/35 pb-0.5">
             Rithesh Kumar
           </span>
           .
         </motion.h2>
-        <div className="mt-6 space-y-5 text-[16px] leading-[1.7] tracking-tight text-foreground/75 sm:mt-8 sm:space-y-6 sm:text-[18px] lg:max-w-[72ch]">
+        <div className="mt-6 space-y-5 text-[16px] leading-[1.7] tracking-tight text-muted-foreground sm:mt-8 sm:space-y-6 sm:text-[18px] lg:max-w-[72ch]">
           <motion.p {...itemProps(1)} className="will-change-transform">
             A{" "}
             <strong className="font-semibold text-foreground">

@@ -3,13 +3,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
+  --background: #f8f9fa;
+  --surface: #ffffff;
+  --surface-subtle: #f1f3f5;
   --foreground: #0a0a0a;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --border: #e5e5e5;
+  --muted: #f1f3f5;
+  --muted-foreground: #4b5563;
+  --border: rgba(10, 10, 10, 0.08);
   --ring: #0066ff;
-  --frame: #ffffff;
+  --frame: #f8f9fa;
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
@@ -17,6 +19,8 @@
 
 .dark {
   --background: #0a0a0a;
+  --surface: #0a0a0a;
+  --surface-subtle: #141414;
   --foreground: #fafafa;
   --muted: #171717;
   --muted-foreground: #a3a3a3;
@@ -27,6 +31,8 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -98,25 +104,42 @@ body {
 }
 
 .collector-card {
-  background: #0a0a0a;
-  border: 6px solid rgb(255 255 255 / 15%);
+  background: #ffffff;
+  border: 1px solid rgba(10, 10, 10, 0.1);
   border-radius: 1.25rem;
   box-shadow:
-    0 16px 36px rgb(0 0 0 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 6%);
+    0 14px 32px -10px rgba(10, 10, 10, 0.14),
+    0 4px 10px -4px rgba(10, 10, 10, 0.08);
   height: 100%;
   overflow: hidden;
-  padding: 0.35rem;
+  padding: 0.5rem;
   position: relative;
   transform-style: preserve-3d;
   transition:
     border-color 300ms ease,
-    box-shadow 300ms ease;
+    box-shadow 300ms ease,
+    background-color 300ms ease;
   width: 100%;
   will-change: transform;
 }
 
 .collector-card:hover {
+  border-color: rgba(10, 10, 10, 0.2);
+  box-shadow:
+    0 22px 44px -12px rgba(10, 10, 10, 0.2),
+    0 8px 16px -6px rgba(10, 10, 10, 0.1);
+}
+
+.dark .collector-card {
+  background: #0a0a0a;
+  border: 6px solid rgb(255 255 255 / 15%);
+  box-shadow:
+    0 16px 36px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+  padding: 0.35rem;
+}
+
+.dark .collector-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
     0 20px 40px rgb(0 0 0 / 40%),
@@ -124,7 +147,7 @@ body {
 }
 
 .collector-card-image {
-  background: #0a0a0a;
+  background: #f1f3f5;
   border-radius: 0.8rem;
   display: block;
   height: 100%;
@@ -133,10 +156,14 @@ body {
   width: 100%;
 }
 
+.dark .collector-card-image {
+  background: #0a0a0a;
+}
+
 .collector-card-spotlight {
   background: radial-gradient(
     circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(255 255 255 / 10%),
+    rgba(10, 10, 10, 0.05),
     transparent 64%
   );
   border-radius: inherit;
@@ -144,6 +171,14 @@ body {
   pointer-events: none;
   position: absolute;
   z-index: 1;
+}
+
+.dark .collector-card-spotlight {
+  background: radial-gradient(
+    circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 255 255 / 10%),
+    transparent 64%
+  );
 }
 
 @media (max-width: 767px) {
@@ -292,7 +327,9 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 
 .project-card {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  box-shadow:
+    0 4px 16px -4px rgba(10, 10, 10, 0.06),
+    0 1px 3px rgba(10, 10, 10, 0.04);
   transition:
     transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 400ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -302,10 +339,10 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 
 .project-card:hover {
   transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--foreground) 20%, transparent);
+  border-color: rgba(10, 10, 10, 0.2);
   box-shadow:
-    0 12px 24px -8px rgb(0 0 0 / 0.14),
-    0 4px 10px -4px rgb(0 0 0 / 0.08);
+    0 20px 36px -12px rgba(10, 10, 10, 0.14),
+    0 6px 14px -6px rgba(10, 10, 10, 0.08);
 }
 
 .dark .project-card {
@@ -338,7 +375,7 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 .project-card__spotlight {
   background: radial-gradient(
     420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(255 255 255 / 8%),
+    rgba(10, 10, 10, 0.04),
     transparent 65%
   );
   inset: 0;
@@ -349,34 +386,14 @@ html[data-theme-anim="1"]::view-transition-new(root) {
   z-index: 0;
 }
 
+.dark .project-card__spotlight {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 255 255 / 8%),
+    transparent 65%
+  );
+}
+
 .project-card:hover .project-card__spotlight {
   opacity: 1;
-}
-
-@keyframes stack-marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.stack-marquee-track {
-  animation: stack-marquee 28s linear infinite;
-  display: flex;
-  width: max-content;
-  will-change: transform;
-}
-
-.stack-marquee:hover .stack-marquee-track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stack-marquee-track {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
-  }
 }

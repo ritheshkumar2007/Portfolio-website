@@ -9,6 +9,7 @@ export type PortraitMorphProps = {
   srcB: string;
   alt: string;
   className?: string;
+  grayscale?: boolean;
 };
 
 const VERTEX_SHADER = `
@@ -119,6 +120,7 @@ export function PortraitMorph({
   srcB,
   alt,
   className,
+  grayscale = true,
 }: PortraitMorphProps): ReactNode {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -338,7 +340,12 @@ export function PortraitMorph({
       tabIndex={0}
       aria-label={alt}
       className={`focus-ring cursor-pointer ${className ?? ""}`}
-      style={{ position: "relative", width: "100%", height: "100%", filter: "grayscale(100%)" }}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        ...(grayscale ? { filter: "grayscale(100%)" } : {}),
+      }}
     >
       {!ready ? (
         <img

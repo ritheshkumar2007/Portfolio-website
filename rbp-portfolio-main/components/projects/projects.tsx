@@ -41,8 +41,10 @@ import {
 import { profile } from "@/lib/config";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const PROJECT_IMAGE_REVEAL_START = 0.24;
-const PROJECT_IMAGE_REVEAL_END = 0.9;
+const BRANCH_REVEAL_START = 0.18;
+const BRANCH_REVEAL_END = 0.72;
+const PROJECT_IMAGE_REVEAL_START = 0.78;
+const PROJECT_IMAGE_REVEAL_END = 1;
 
 type ProjectId = "project-1" | "project-2" | "project-3" | "project-4";
 
@@ -289,6 +291,11 @@ function ProjectDepthShowcase({
   });
 
   const buildProgress = useBlueprintProgress(rowRef);
+  const sequenceProgress = useSpring(buildProgress, {
+    stiffness: 120,
+    damping: 30,
+    mass: 0.8,
+  });
   const stageOpacity = useTransform(buildProgress, [0.05, 0.48], [0, 1], {
     clamp: true,
   });
@@ -299,7 +306,7 @@ function ProjectDepthShowcase({
     clamp: true,
   });
   const mediaClip = useTransform(
-    buildProgress,
+    sequenceProgress,
     [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
     ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
     { clamp: true }
@@ -356,7 +363,7 @@ function ProjectDepthShowcase({
       {dividerIndex !== null ? (
         <ScrollBloomingDivider
           index={dividerIndex}
-          progress={buildProgress}
+          progress={sequenceProgress}
           reducedMotion={reducedMotion}
         />
       ) : null}
@@ -716,12 +723,11 @@ function ScrollBloomingDivider({
   const orderedNodes = milestones.map((node) => ({
     ...node,
     at:
-      PROJECT_IMAGE_REVEAL_START +
-      (PROJECT_IMAGE_REVEAL_END - PROJECT_IMAGE_REVEAL_START) * node.at,
+      BRANCH_REVEAL_START + (BRANCH_REVEAL_END - BRANCH_REVEAL_START) * node.at,
   }));
   const wrapperOpacity = useTransform(
     progress,
-    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_START + 0.14],
+    [BRANCH_REVEAL_START, BRANCH_REVEAL_START + 0.14],
     [0, 1],
     {
       clamp: true,
@@ -729,20 +735,20 @@ function ScrollBloomingDivider({
   );
   const stemLength = useTransform(
     progress,
-    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
+    [BRANCH_REVEAL_START, BRANCH_REVEAL_END],
     [0, 1],
     { clamp: true }
   );
   const stemOffset = useTransform(stemLength, [0, 1], [1, 0]);
   const dotX = useTransform(
     progress,
-    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
+    [BRANCH_REVEAL_START, BRANCH_REVEAL_END],
     isRightToLeft ? [800, 0] : [0, 800],
     { clamp: true }
   );
   const dotOpacity = useTransform(
     progress,
-    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_START + 0.14],
+    [BRANCH_REVEAL_START, BRANCH_REVEAL_START + 0.14],
     [0, 1],
     { clamp: true }
   );

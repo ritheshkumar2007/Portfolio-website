@@ -5,7 +5,7 @@ export const features = {
 export const profile = {
   name: "Rithesh Kumar",
   shortName: "Rithesh",
-  role: "Full Stack Developer & UI Designer",
+  role: "Full Stack Developer & DevOps Engineer",
   location: "Chennai, India",
   email: "kritheshkumar52@gmail.com",
   url: "https://example.com",

@@ -6,8 +6,9 @@ import { Skills } from "@/components/about/skills";
 import { Stack } from "@/components/about/stack";
 import { ContactCard } from "@/components/contact/contact-card";
 import { Hero } from "@/components/hero/hero";
+import { SectionTag } from "@/components/layout/section-heading";
 import { Projects } from "@/components/projects/projects";
-import { FadeIn } from "@/components/ui/motion-primitives";
+import { FiveThings } from "@/components/services/five-things";
 import { createMetadata, siteConfig } from "@/lib/metadata";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -27,34 +28,36 @@ export default function HomePage(): ReactNode {
   return (
     <main
       id="main-content"
-      className="flex flex-1 flex-col gap-16 pt-[5.5rem] sm:gap-24 sm:pt-[6.5rem] lg:gap-28"
+      className="flex flex-1 flex-col gap-12 pt-6 sm:gap-16 sm:pt-10 lg:gap-20"
     >
       <Hero />
       <Projects withHeadline />
+      <FiveThings />
 
-      <div id="about" className="flex scroll-mt-28 flex-col">
+      <div id="about" className="flex scroll-mt-20 flex-col">
+        <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8">
+          <SectionTag label="About" className="mb-1 sm:mb-2" />
+        </div>
         <section className="collector-showcase">
           <PolaroidStrip />
         </section>
 
         <AboutBio />
 
-        <section className="mx-auto w-full max-w-[1080px] scroll-mt-28 px-4 pb-8 sm:px-6 sm:pb-12 lg:px-8">
-          <FadeIn delay={0.1}>
-            <div className="flex flex-col gap-8 sm:gap-10">
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.25fr_1fr] md:items-start md:gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
-                <Experience />
-                <Education />
-              </div>
-              <Skills />
-              <Stack />
+        <section className="mx-auto w-full max-w-[1080px] scroll-mt-28 px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8">
+          <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.25fr_1fr] md:items-start md:gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
+              <Experience />
+              <Education />
             </div>
-          </FadeIn>
+            <Skills />
+            <Stack />
+          </div>
         </section>
       </div>
 
       <ContactCard />
-      <div className="h-12 sm:h-16" />
+      <div className="h-6 sm:h-8" />
     </main>
   );
 }

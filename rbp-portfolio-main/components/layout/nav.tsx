@@ -1,24 +1,12 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore, type ReactNode } from "react";
 
+import { useCurtain } from "@/components/layout/curtain-context";
 import { Magnetic } from "@/components/ui/magnetic";
-
-type NavItem = {
-  label: string;
-  href: string;
-  sectionId: string;
-};
-
-const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Home", href: "#home", sectionId: "home" },
-  { label: "Projects", href: "#projects", sectionId: "projects" },
-  { label: "About", href: "#about", sectionId: "about" },
-  { label: "Contact", href: "#contact", sectionId: "contact" },
-];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -32,6 +20,7 @@ function useIsMounted(): boolean {
 
 function NavThemeToggle(): ReactNode {
   const mounted = useIsMounted();
+  const reducedMotion = useReducedMotion();
   const { setTheme, resolvedTheme } = useTheme();
   const isDark = mounted && resolvedTheme === "dark";
 
@@ -78,8 +67,8 @@ function NavThemeToggle(): ReactNode {
     <motion.button
       type="button"
       onClick={toggleTheme}
-      whileHover={{ scale: 1.04 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={reducedMotion ? {} : { scale: 1.06 }}
+      whileTap={reducedMotion ? {} : { scale: 0.94 }}
       aria-label={
         mounted
           ? isDark
@@ -88,122 +77,48 @@ function NavThemeToggle(): ReactNode {
           : "Toggle theme"
       }
       aria-pressed={mounted ? isDark : undefined}
-      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(10,10,10,0.08)] bg-surface transition-colors hover:bg-surface-subtle dark:border-white/12 dark:bg-background dark:hover:bg-white/10"
+      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(10,10,10,0.08)] bg-[rgba(255,255,255,0.85)] shadow-[0_6px_20px_-6px_rgba(10,10,10,0.08)] backdrop-blur-md transition-colors hover:bg-surface-subtle dark:border-white/12 dark:bg-background/80 dark:hover:bg-white/10"
     >
-      <span aria-hidden="true" className="relative h-4 w-4">
+      <motion.span
+        aria-hidden="true"
+        animate={reducedMotion ? {} : { rotate: mounted && isDark ? 180 : 0 }}
+        transition={{ type: "spring", stiffness: 240, damping: 18 }}
+        className="relative h-4 w-4 will-change-transform"
+      >
         <Sun
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-all duration-300 ${
-            mounted && isDark
-              ? "rotate-0 scale-100 opacity-100"
-              : "-rotate-90 scale-0 opacity-0"
+          className={`absolute inset-0 h-4 w-4 text-foreground transition-opacity duration-200 ${
+            mounted && isDark ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         />
         <Moon
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-all duration-300 ${
-            mounted && !isDark
-              ? "rotate-0 scale-100 opacity-100"
-              : "rotate-90 scale-0 opacity-0"
+          className={`absolute inset-0 h-4 w-4 text-foreground transition-opacity duration-200 ${
+            mounted && !isDark ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         />
-      </span>
+      </motion.span>
     </motion.button>
   );
 }
 
 export function Nav(): ReactNode {
   const reducedMotion = useReducedMotion();
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    let raf = 0;
-
-    const updateActive = (): void => {
-      const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40;
-      if (atBottom) {
-        setActiveIndex(NAV_ITEMS.length - 1);
-        return;
-      }
-
-      const threshold = window.innerHeight * 0.35;
-      let next = 0;
-      for (let i = 0; i < NAV_ITEMS.length; i++) {
-        const el = document.getElementById(NAV_ITEMS[i]!.sectionId);
-        if (el && el.getBoundingClientRect().top <= threshold) {
-          next = i;
-        }
-      }
-      setActiveIndex(next);
-    };
-
-    const onScroll = (): void => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(updateActive);
-    };
-
-    updateActive();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+  const { curtainOpened } = useCurtain();
+  const navActive = Boolean(reducedMotion || curtainOpened);
 
   return (
-    <motion.nav
-      aria-label="Primary navigation"
-      initial={reducedMotion ? false : { opacity: 0, y: -24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className="fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-1rem)] -translate-x-1/2 will-change-transform sm:top-5"
+    <motion.div
+      initial={reducedMotion ? false : { opacity: 0, y: -14 }}
+      animate={navActive ? { opacity: 1, y: 0 } : { opacity: 0, y: -14 }}
+      transition={{
+        duration: 0.7,
+        delay: reducedMotion ? 0 : 0.12,
+        ease: EASE,
+      }}
+      className="fixed top-4 right-4 z-[100] will-change-transform sm:top-6 sm:right-8"
     >
-      <LayoutGroup id="primary-nav">
-        <div className="flex items-center gap-0.5 rounded-full border border-[rgba(10,10,10,0.08)] bg-[rgba(255,255,255,0.86)] p-1 shadow-[0_8px_24px_-6px_rgba(10,10,10,0.08)] backdrop-blur-md dark:border-white/12 dark:bg-background/80 dark:shadow-sm dark:supports-[backdrop-filter]:bg-background/75 sm:gap-1 sm:p-1.5">
-          <ul className="relative flex items-center gap-0.5 sm:gap-1">
-            {NAV_ITEMS.map((item, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <li key={item.href} className="relative">
-                  <Magnetic strength={0.18}>
-                    <a
-                      href={item.href}
-                      onClick={() => setActiveIndex(index)}
-                      aria-current={isActive ? "location" : undefined}
-                      className="focus-ring relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-300 sm:px-4 sm:text-sm"
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="activeNav"
-                          aria-hidden="true"
-                          transition={
-                            reducedMotion
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 380, damping: 32 }
-                          }
-                          className="absolute inset-0 rounded-full bg-[#F1F3F5] ring-1 ring-[rgba(10,10,10,0.08)] dark:bg-foreground/10 dark:ring-white/10"
-                        />
-                      )}
-                      <span
-                        className={
-                          isActive
-                            ? "relative z-10 text-foreground"
-                            : "relative z-10 text-muted-foreground hover:text-foreground"
-                        }
-                      >
-                        {item.label}
-                      </span>
-                    </a>
-                  </Magnetic>
-                </li>
-              );
-            })}
-          </ul>
-          <NavThemeToggle />
-        </div>
-      </LayoutGroup>
-    </motion.nav>
+      <Magnetic strength={0.2} maxOffset={5}>
+        <NavThemeToggle />
+      </Magnetic>
+    </motion.div>
   );
 }

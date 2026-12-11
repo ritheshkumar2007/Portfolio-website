@@ -10,7 +10,11 @@ import { profile } from "@/lib/config";
 const EMAIL = profile.email;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function ContactButton(): ReactNode {
+export function ContactButton({
+  tapScale = 0.96,
+}: {
+  tapScale?: number;
+} = {}): ReactNode {
   const reducedMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -49,7 +53,7 @@ export function ContactButton(): ReactNode {
         copied ? "Email copied" : open ? `Copy ${EMAIL}` : "Show email"
       }
       whileHover={reducedMotion ? {} : { scale: 1.02 }}
-      whileTap={reducedMotion ? {} : { scale: 0.96 }}
+      whileTap={reducedMotion ? {} : { scale: tapScale }}
       transition={{
         layout: { duration: 0.55, ease: EASE },
         scale: { type: "spring", stiffness: 400, damping: 25 },

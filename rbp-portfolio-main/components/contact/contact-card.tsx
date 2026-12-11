@@ -7,11 +7,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ContactCardCtas } from "./contact-card-ctas";
+import {
+  BLUEPRINT_EASE,
+  BLUEPRINT_SPRING,
+  BLUEPRINT_VIEWPORT,
+  BlueprintCardFrame,
+} from "@/components/ui/blueprint-reveal";
 import { Magnetic } from "@/components/ui/magnetic";
 import { profile } from "@/lib/config";
 import { ShaderFlow } from "../shaders/shader-flow";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const CARD_FADE_MASK =
   "radial-gradient(ellipse 90% 110% at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 40%, rgba(0,0,0,0.7) 70%, rgba(0,0,0,0.4) 90%, rgba(0,0,0,0.15) 100%)";
@@ -20,14 +24,8 @@ export function ContactCard(): ReactNode {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section id="contact" className="mx-auto my-12 w-full max-w-[1080px] scroll-mt-28 px-4 sm:my-20 sm:px-6 lg:px-8">
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.75, ease: EASE }}
-        className="will-change-transform"
-      >
+    <section id="contact" className="mx-auto my-2 w-full max-w-[1080px] scroll-mt-20 px-4 sm:my-4 sm:px-6 lg:px-8">
+      <BlueprintCardFrame radius={32}>
         <div className="relative w-full overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgba(10,10,10,0.1)] dark:border-foreground/8 dark:bg-background dark:shadow-sm">
           <div className="relative w-full overflow-hidden rounded-[1.6rem]">
             <div
@@ -38,88 +36,134 @@ export function ContactCard(): ReactNode {
                 maskImage: CARD_FADE_MASK,
               }}
             >
-              <ShaderFlow scale={3} brightness={3}/>
+              <ShaderFlow scale={3} brightness={3} />
             </div>
 
             <div className="relative grid gap-8 p-6 sm:gap-10 sm:p-7 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-6 md:p-6">
               <div className="flex flex-col gap-5">
                 <motion.h2
-                  initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, ease: EASE }}
+                  viewport={BLUEPRINT_VIEWPORT}
+                  transition={{ duration: 0.5, ease: BLUEPRINT_EASE }}
                   className="font-serif text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground will-change-transform sm:text-[2.75rem] lg:text-[3.25rem]"
                 >
                   Let&rsquo;s connect
                 </motion.h2>
                 <motion.p
-                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={BLUEPRINT_VIEWPORT}
                   transition={{
-                    duration: 0.6,
-                    delay: reducedMotion ? 0 : 0.08,
-                    ease: EASE,
+                    duration: 0.5,
+                    delay: reducedMotion ? 0 : 0.04,
+                    ease: BLUEPRINT_EASE,
                   }}
                   className="mb-6 max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-muted-foreground will-change-transform sm:text-[22px]"
                 >
                   Open to freelance projects, internships, and collaborative
                   opportunities in Chennai and remotely.
                 </motion.p>
-                <ContactCardCtas />
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={BLUEPRINT_VIEWPORT}
+                  transition={{
+                    duration: 0.45,
+                    delay: reducedMotion ? 0 : 0.08,
+                    ease: BLUEPRINT_EASE,
+                  }}
+                  className="will-change-transform"
+                >
+                  <ContactCardCtas />
+                </motion.div>
               </div>
 
-              <div className="flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-5 sm:p-8 dark:border-foreground/8 dark:bg-background">
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={BLUEPRINT_VIEWPORT}
+                transition={{ ...BLUEPRINT_SPRING, delay: reducedMotion ? 0 : 0.06 }}
+                className="flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-5 will-change-transform sm:p-8 dark:border-foreground/8 dark:bg-background"
+              >
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                  <Magnetic strength={0.22} maxOffset={6}>
-                    <SocialIcon
-                      href={`mailto:${profile.email}`}
-                      label="Email"
-                      lucideIcon={Mail}
-                    />
-                  </Magnetic>
-                  <Magnetic strength={0.22} maxOffset={6}>
-                    <SocialIcon
-                      href={profile.socials.github}
-                      label="GitHub"
-                      lucideIcon={Github}
-                    />
-                  </Magnetic>
-                  <Magnetic strength={0.22} maxOffset={6}>
-                    <SocialIcon
-                      href={profile.socials.linkedin}
-                      label="LinkedIn"
-                      imageSrc="/linkedin.svg"
-                    />
-                  </Magnetic>
-                  <Magnetic strength={0.22} maxOffset={6}>
-                    <SocialIcon
-                      href={profile.socials.whatsapp}
-                      label="WhatsApp"
-                      lucideIcon={WhatsAppIcon}
-                    />
-                  </Magnetic>
-                  <Magnetic strength={0.22} maxOffset={6}>
-                    <SocialIcon
-                      href={profile.socials.instagram}
-                      label="Instagram"
-                      lucideIcon={Instagram}
-                    />
-                  </Magnetic>
+                  {[
+                    {
+                      href: `mailto:${profile.email}`,
+                      label: "Email",
+                      lucideIcon: Mail,
+                    },
+                    {
+                      href: profile.socials.github,
+                      label: "GitHub",
+                      lucideIcon: Github,
+                    },
+                    {
+                      href: profile.socials.linkedin,
+                      label: "LinkedIn",
+                      imageSrc: "/linkedin.svg",
+                    },
+                    {
+                      href: profile.socials.whatsapp,
+                      label: "WhatsApp",
+                      lucideIcon: WhatsAppIcon,
+                    },
+                    {
+                      href: profile.socials.instagram,
+                      label: "Instagram",
+                      lucideIcon: Instagram,
+                    },
+                  ].map((item, idx) => (
+                    <motion.div
+                      key={item.label}
+                      initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={BLUEPRINT_VIEWPORT}
+                      transition={{
+                        duration: 0.4,
+                        delay: reducedMotion ? 0 : 0.1 + idx * 0.04,
+                        ease: BLUEPRINT_EASE,
+                      }}
+                      className="will-change-transform"
+                    >
+                      <Magnetic strength={0.22} maxOffset={6}>
+                        <SocialIcon
+                          href={item.href}
+                          label={item.label}
+                          {...(item.lucideIcon
+                            ? { lucideIcon: item.lucideIcon }
+                            : {})}
+                          {...(item.imageSrc
+                            ? { imageSrc: item.imageSrc }
+                            : {})}
+                        />
+                      </Magnetic>
+                    </motion.div>
+                  ))}
                 </div>
-                <div className="flex flex-col items-center gap-1 text-center">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={BLUEPRINT_VIEWPORT}
+                  transition={{
+                    duration: 0.45,
+                    delay: reducedMotion ? 0 : 0.24,
+                    ease: BLUEPRINT_EASE,
+                  }}
+                  className="flex flex-col items-center gap-1 text-center will-change-transform"
+                >
                   <p className="text-[13px] tracking-tight text-foreground/80">
                     2026 &copy; {profile.name}
                   </p>
                   <p className="text-[12px] tracking-tight text-muted-foreground">
                     All Rights Reserved.
                   </p>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             </div>
           </div>
         </div>
-      </motion.div>
+      </BlueprintCardFrame>
     </section>
   );
 }

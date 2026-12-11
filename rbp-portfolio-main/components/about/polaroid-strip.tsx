@@ -18,6 +18,10 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import {
+  BLUEPRINT_EASE,
+  BLUEPRINT_VIEWPORT,
+} from "@/components/ui/blueprint-reveal";
 
 const PHOTOS = [
   {
@@ -58,7 +62,7 @@ const PHOTOS = [
   },
 ] as const;
 
-const SPRING = { stiffness: 120, damping: 18, mass: 0.7 };
+const SPRING = { type: "spring", stiffness: 220, damping: 26, mass: 0.7 } as const;
 
 function subscribeMobileQuery(callback: () => void): () => void {
   const mql = window.matchMedia("(max-width: 767px)");
@@ -167,12 +171,18 @@ function CollectorCard({
       style={{ zIndex: effectiveZ }}
       custom={index}
       variants={{
-        hidden: { opacity: 0, y: 38, rotate: photo.rotate + (index % 2 ? -7 : 7) },
+        hidden: {
+          opacity: 0,
+          scale: 0.94,
+          y: 38,
+          rotate: photo.rotate + (index % 2 ? -7 : 7),
+        },
         visible: {
           opacity: 1,
+          scale: 1,
           y: 0,
           rotate: photo.rotate,
-          transition: { ...SPRING, delay: index * 0.07 },
+          transition: { ...SPRING, delay: index * 0.06 },
         },
       }}
     >
@@ -216,7 +226,24 @@ function CollectorCard({
           className="collector-card-spotlight"
           style={{ opacity: springSpotlight }}
         />
-        <span className="collector-card-image">
+        <motion.span
+          className="collector-card-image"
+          variants={
+            reducedMotion
+              ? {}
+              : {
+                  hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+                  visible: {
+                    clipPath: "inset(0% 0% 0% 0%)",
+                    transition: {
+                      duration: 0.58,
+                      delay: index * 0.06 + 0.1,
+                      ease: BLUEPRINT_EASE,
+                    },
+                  },
+                }
+          }
+        >
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -225,7 +252,7 @@ function CollectorCard({
             draggable={false}
             className="select-none object-cover"
           />
-        </span>
+        </motion.span>
       </motion.div>
     </motion.div>
   );
@@ -267,7 +294,7 @@ export function PolaroidStrip(): ReactNode {
   const isDraggable = !reducedMotion && !isMobile;
 
   return (
-    <div className="collector-strip-shell py-4 md:py-8" ref={stripRef}>
+    <div className="collector-strip-shell py-1 md:py-2" ref={stripRef}>
       <motion.div
         className="collector-strip"
         style={{
@@ -276,7 +303,7 @@ export function PolaroidStrip(): ReactNode {
         }}
         initial={reducedMotion ? false : "hidden"}
         {...(reducedMotion ? {} : { whileInView: "visible" })}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={BLUEPRINT_VIEWPORT}
       >
         {PHOTOS.map((photo, index) => (
           <CollectorCard

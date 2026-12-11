@@ -5,7 +5,7 @@ import { profile } from "./config";
 export const siteConfig = {
   name: profile.name,
   description:
-    "Portfolio of Rithesh Kumar, a Full Stack Developer and UI Designer pursuing a B.E. in Computer Science and Engineering at Madras Engineering College.",
+    "Portfolio of Rithesh Kumar, a Full Stack Developer & DevOps Engineer pursuing a B.E. in Computer Science and Engineering at Madras Engineering College.",
   url: profile.url,
   ogImage: "/og-image.png",
   creator: profile.name,
@@ -18,7 +18,7 @@ export const siteConfig = {
   keywords: [
     "Rithesh Kumar",
     "Full Stack Developer",
-    "UI Designer",
+    "DevOps Engineer",
     "Frontend Developer",
     "React",
     "Angular",

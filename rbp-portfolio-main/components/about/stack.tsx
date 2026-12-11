@@ -1,9 +1,19 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import {
+  Bot,
+  Box,
+  Database,
+  FileSearch,
+  Infinity as InfinityIcon,
+  RotateCcw,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -14,28 +24,158 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import {
+  BLUEPRINT_EASE,
+  BLUEPRINT_VIEWPORT,
+  BlueprintCardFrame,
+} from "@/components/ui/blueprint-reveal";
+
 type Chip = {
   label: string;
-  slug: string;
   bg: string;
   fg: string;
   iconUrl?: string;
+  lucideIcon?: LucideIcon;
+  iconColor?: string;
 };
 
-const CHIPS: Chip[] = [
-  { label: "HTML5", slug: "html5", bg: "#E34F26", fg: "#ffffff" },
-  { label: "CSS3", slug: "css", bg: "#1572B6", fg: "#ffffff" },
-  { label: "JavaScript", slug: "javascript", bg: "#222222", fg: "#ffffff" },
-  { label: "Angular", slug: "angular", bg: "#DD0031", fg: "#ffffff" },
-  { label: "React", slug: "react", bg: "#1FB6CB", fg: "#ffffff" },
-  { label: "Node.js", slug: "nodedotjs", bg: "#339933", fg: "#ffffff" },
-  { label: "Express.js", slug: "express", bg: "#18181B", fg: "#ffffff" },
-  { label: "MongoDB", slug: "mongodb", bg: "#00684A", fg: "#ffffff" },
-  { label: "SQL", slug: "mysql", bg: "#00758F", fg: "#ffffff" },
-  { label: "Figma", slug: "figma", bg: "#1f1f1f", fg: "#ffffff" },
+const CHIPS: readonly Chip[] = [
+  // Frontend, Mobile & Design (8)
+  {
+    label: "HTML5",
+    bg: "#E34F26",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/html5",
+  },
+  {
+    label: "CSS3",
+    bg: "#1572B6",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/css",
+  },
+  {
+    label: "JavaScript",
+    bg: "#1E1E1E",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/javascript/EAB308",
+  },
+  {
+    label: "Angular",
+    bg: "#DD0031",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/angular",
+  },
+  {
+    label: "Bootstrap",
+    bg: "#7952B3",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/bootstrap",
+  },
+  {
+    label: "React",
+    bg: "#149ECA",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/react",
+  },
+  {
+    label: "React Native",
+    bg: "#087EA4",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/react/087EA4",
+  },
+  {
+    label: "Figma",
+    bg: "#1E1E1E",
+    fg: "#ffffff",
+    iconUrl:
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg",
+  },
+
+  // Backend & Databases (6)
+  {
+    label: "Node.js",
+    bg: "#339933",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/nodedotjs",
+  },
+  {
+    label: "Express.js",
+    bg: "#1E1E1E",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/express",
+  },
+  {
+    label: ".NET",
+    bg: "#512BD4",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/dotnet",
+  },
+  {
+    label: "C#",
+    bg: "#68217A",
+    fg: "#ffffff",
+    iconUrl:
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg",
+  },
+  {
+    label: "MongoDB",
+    bg: "#47A248",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/mongodb",
+  },
+  {
+    label: "SQL",
+    bg: "#00758F",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/mysql",
+  },
+
+  // DevOps, Cloud & Tools (11)
+  {
+    label: "Git",
+    bg: "#F05032",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/git",
+  },
+  {
+    label: "GitHub",
+    bg: "#181717",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/github",
+  },
+  {
+    label: "Jenkins",
+    bg: "#D24939",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/jenkins",
+  },
+  {
+    label: "Docker",
+    bg: "#2496ED",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/docker",
+  },
+  {
+    label: "Kubernetes",
+    bg: "#326CE5",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/kubernetes",
+  },
+  {
+    label: "Terraform",
+    bg: "#7B42BC",
+    fg: "#ffffff",
+    iconUrl: "https://cdn.simpleicons.org/terraform",
+  },
+  {
+    label: "CI/CD",
+    bg: "#0EA5E9",
+    fg: "#ffffff",
+    lucideIcon: InfinityIcon,
+    iconColor: "#0EA5E9",
+  },
   {
     label: "AWS",
-    slug: "aws",
     bg: "#232F3E",
     fg: "#ffffff",
     iconUrl:
@@ -43,22 +183,64 @@ const CHIPS: Chip[] = [
   },
   {
     label: "Azure",
-    slug: "azure",
     bg: "#0078D4",
     fg: "#ffffff",
     iconUrl:
       "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
   },
-  { label: "Docker", slug: "docker", bg: "#2496ED", fg: "#ffffff" },
-  { label: "Kubernetes", slug: "kubernetes", bg: "#326CE5", fg: "#ffffff" },
+  {
+    label: "Azure DevOps",
+    bg: "#0078D7",
+    fg: "#ffffff",
+    iconUrl:
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuredevops/azuredevops-original.svg",
+  },
+  {
+    label: "Blockster",
+    bg: "#4F46E5",
+    fg: "#ffffff",
+    lucideIcon: Box,
+    iconColor: "#4F46E5",
+  },
+
+  // AI & Data Engineering (4)
+  {
+    label: "LLM",
+    bg: "#8B5CF6",
+    fg: "#ffffff",
+    lucideIcon: Sparkles,
+    iconColor: "#8B5CF6",
+  },
+  {
+    label: "AI Agent",
+    bg: "#EC4899",
+    fg: "#ffffff",
+    lucideIcon: Bot,
+    iconColor: "#EC4899",
+  },
+  {
+    label: "RAG",
+    bg: "#10B981",
+    fg: "#ffffff",
+    lucideIcon: FileSearch,
+    iconColor: "#10B981",
+  },
+  {
+    label: "Vector DB",
+    bg: "#06B6D4",
+    fg: "#ffffff",
+    lucideIcon: Database,
+    iconColor: "#06B6D4",
+  },
 ];
 
-const CHIP_RADIUS = 14;
-const ICON_RADIUS = 10;
-const WALL_PAD = 16;
+const CHIP_RADIUS = 13;
+const ICON_RADIUS = 8;
+const WALL_PAD = 14;
+const DROP_STAGGER_MS = 35;
 
-const ROW_TOP_CHIPS = CHIPS.slice(0, 7);
-const ROW_BOTTOM_CHIPS = CHIPS.slice(7);
+const ROW_TOP_CHIPS = CHIPS.slice(0, 15);
+const ROW_BOTTOM_CHIPS = CHIPS.slice(15);
 
 function wrapRange(min: number, max: number, value: number): number {
   const rangeSize = max - min;
@@ -66,7 +248,7 @@ function wrapRange(min: number, max: number, value: number): number {
 }
 
 type ChipState = {
-  chip: Chip;
+  index: number;
   body: Matter.Body;
   width: number;
   height: number;
@@ -74,18 +256,34 @@ type ChipState = {
 
 export function Stack(): ReactNode {
   const reducedMotion = useReducedMotion();
+  const physicsWrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement | null>(null);
   const chipRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [resetKey, setResetKey] = useState(0);
 
+  const physicsInView = useInView(physicsWrapperRef, {
+    once: true,
+    amount: 0.25,
+  });
+
   useEffect(() => {
+    if (!physicsInView || reducedMotion) return;
+
     const container = containerRef.current;
     const measure = measureRef.current;
     if (!container || !measure) return;
 
     let cancelled = false;
     let cleanup: (() => void) | undefined;
+    const timers: number[] = [];
+
+    // Hide all chip elements until their staggered drop spawns them
+    for (const el of chipRefs.current) {
+      if (el) {
+        el.style.transform = "translate3d(-9999px, -9999px, 0)";
+      }
+    }
 
     void (async () => {
       const Matter = await import("matter-js");
@@ -103,16 +301,16 @@ export function Stack(): ReactNode {
       } = Matter;
 
       const measureChildren = Array.from(measure.children) as HTMLElement[];
-      const dims = measureChildren.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { w: Math.max(80, r.width), h: Math.max(28, r.height) };
-      });
+      const dims = measureChildren.map((el) => ({
+        w: Math.max(72, el.offsetWidth),
+        h: Math.max(26, el.offsetHeight),
+      }));
 
       let width = container.clientWidth;
       let height = container.clientHeight;
 
       const engine = Engine.create();
-      engine.gravity.y = 1;
+      engine.gravity.y = 1.05;
       const world = engine.world;
 
       const wallThickness = 400;
@@ -121,48 +319,59 @@ export function Stack(): ReactNode {
         height - WALL_PAD + wallThickness / 2,
         width * 3,
         wallThickness,
-        { isStatic: true }
+        { isStatic: true },
       );
       const leftWall = Bodies.rectangle(
         WALL_PAD - wallThickness / 2,
         height / 2,
         wallThickness,
         height * 4,
-        { isStatic: true }
+        { isStatic: true },
       );
       const rightWall = Bodies.rectangle(
         width - WALL_PAD + wallThickness / 2,
         height / 2,
         wallThickness,
         height * 4,
-        { isStatic: true }
+        { isStatic: true },
       );
       World.add(world, [floor, leftWall, rightWall]);
 
-      const states: ChipState[] = CHIPS.map((chip, i) => {
-        const dim = dims[i] ?? { w: 110, h: 34 };
-        const { w, h } = dim;
-        const halfW = w / 2;
-        const minX = WALL_PAD + halfW + 4;
-        const maxX = width - WALL_PAD - halfW - 4;
-        const spread = (i % 3) / 2;
-        const t = Math.max(0, Math.min(1, spread + (Math.random() - 0.5) * 0.25));
-        const x = minX + t * Math.max(1, maxX - minX);
-        const y = -50 - Math.floor(i / 3) * 50 - Math.random() * 24;
-        const body = Bodies.rectangle(x, y, w, h, {
-          chamfer: { radius: CHIP_RADIUS },
-          restitution: 0.35,
-          friction: 0.5,
-          frictionAir: 0.025,
-          density: 0.0018,
-          angle: (Math.random() - 0.5) * 0.4,
-        });
-        World.add(world, body);
-        return { chip, body, width: w, height: h };
+      const activeStates: ChipState[] = [];
+
+      CHIPS.forEach((_, i) => {
+        const timer = window.setTimeout(() => {
+          if (cancelled) return;
+          const dim = dims[i] ?? { w: 96, h: 30 };
+          const { w, h } = dim;
+          const halfW = w / 2;
+          const minX = WALL_PAD + halfW + 4;
+          const maxX = Math.max(minX, width - WALL_PAD - halfW - 4);
+          const spread = ((i * 7) % 11) / 10;
+          const t = Math.max(
+            0,
+            Math.min(1, spread + (Math.random() - 0.5) * 0.16),
+          );
+          const x = minX + t * (maxX - minX);
+          const y = -20 - (i % 2) * 14;
+
+          const body = Bodies.rectangle(x, y, w, h, {
+            chamfer: { radius: CHIP_RADIUS },
+            restitution: 0.36,
+            friction: 0.48,
+            frictionAir: 0.018,
+            density: 0.0018,
+            angle: (Math.random() - 0.5) * 0.45,
+          });
+          Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.06);
+          World.add(world, body);
+          activeStates.push({ index: i, body, width: w, height: h });
+        }, i * DROP_STAGGER_MS);
+
+        timers.push(timer);
       });
 
       const mouse = Mouse.create(container);
-
       const wheelTarget = mouse.element as HTMLElement & {
         mousewheel?: EventListener;
       };
@@ -170,7 +379,7 @@ export function Stack(): ReactNode {
         wheelTarget.removeEventListener("wheel", wheelTarget.mousewheel);
         wheelTarget.removeEventListener(
           "DOMMouseScroll",
-          wheelTarget.mousewheel
+          wheelTarget.mousewheel,
         );
       }
 
@@ -196,10 +405,9 @@ export function Stack(): ReactNode {
 
       let raf = 0;
       const tick = (): void => {
-        for (let i = 0; i < states.length; i++) {
-          const s = states[i];
-          const el = chipRefs.current[i];
-          if (!s || !el) continue;
+        for (const s of activeStates) {
+          const el = chipRefs.current[s.index];
+          if (!el) continue;
           const { x, y } = s.body.position;
           el.style.transform = `translate3d(${x - s.width / 2}px, ${y - s.height / 2}px, 0) rotate(${s.body.angle}rad)`;
         }
@@ -223,7 +431,7 @@ export function Stack(): ReactNode {
           x: newW - WALL_PAD + wallThickness / 2,
           y: newH / 2,
         });
-        for (const s of states) {
+        for (const s of activeStates) {
           const minBodyX = WALL_PAD + s.width / 2 + 2;
           const maxBodyX = Math.max(minBodyX, newW - WALL_PAD - s.width / 2 - 2);
           if (s.body.position.x > maxBodyX) {
@@ -247,63 +455,88 @@ export function Stack(): ReactNode {
 
     return () => {
       cancelled = true;
+      for (const timer of timers) {
+        window.clearTimeout(timer);
+      }
       cleanup?.();
     };
-  }, [resetKey]);
+  }, [physicsInView, reducedMotion, resetKey]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col">
+      <motion.div
+        initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={BLUEPRINT_VIEWPORT}
+        transition={{ duration: 0.45, ease: BLUEPRINT_EASE }}
+        className="mb-3 flex items-center gap-3 will-change-transform"
+      >
         <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
           Stack
         </h3>
-      </div>
+      </motion.div>
 
       <DualStackMarquee reducedMotion={reducedMotion} />
 
-      <div className="relative h-72 overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle sm:h-64 dark:border-foreground/5 dark:bg-foreground/5">
-        <button
-          type="button"
-          onClick={() => setResetKey((k) => k + 1)}
-          aria-label="Reset stack"
-          className="focus-ring absolute top-3 right-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(10,10,10,0.12)] bg-surface text-foreground shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] dark:border-foreground/8 dark:bg-background dark:text-foreground/70 dark:shadow-none dark:hover:text-foreground"
-        >
-          <RotateCcw
-            className="h-4 w-4"
-            strokeWidth={2.25}
-            aria-hidden="true"
-          />
-        </button>
+      <div ref={physicsWrapperRef} className="mt-8">
+        <BlueprintCardFrame radius={32}>
+          <div className="relative h-80 overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle sm:h-72 dark:border-foreground/5 dark:bg-foreground/5">
+            {reducedMotion ? (
+              <div className="flex h-full flex-wrap content-start items-start gap-2 overflow-y-auto p-5">
+                {CHIPS.map((chip) => (
+                  <ChipPill key={`static-${chip.label}`} chip={chip} />
+                ))}
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setResetKey((k) => k + 1)}
+                  aria-label="Reset stack"
+                  className="focus-ring absolute top-3 right-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[rgba(10,10,10,0.12)] bg-surface text-foreground shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] dark:border-foreground/8 dark:bg-background dark:text-foreground/70 dark:shadow-none dark:hover:text-foreground"
+                >
+                  <RotateCcw
+                    className="h-4 w-4"
+                    strokeWidth={2.25}
+                    aria-hidden="true"
+                  />
+                </button>
 
-        <div
-          ref={measureRef}
-          aria-hidden="true"
-          className="pointer-events-none invisible absolute top-0 left-0 flex flex-wrap gap-2"
-        >
-          {CHIPS.map((chip) => (
-            <ChipPill key={`m-${chip.label}`} chip={chip} />
-          ))}
-        </div>
+                <div
+                  ref={measureRef}
+                  aria-hidden="true"
+                  className="pointer-events-none invisible absolute top-0 left-0 flex flex-wrap gap-2"
+                >
+                  {CHIPS.map((chip) => (
+                    <ChipPill key={`m-${chip.label}`} chip={chip} />
+                  ))}
+                </div>
 
-        <div
-          ref={containerRef}
-          className="absolute inset-0 cursor-grab select-none"
-          style={{ touchAction: "none" }}
-        >
-          {CHIPS.map((chip, i) => (
-            <div
-              key={`${resetKey}-${chip.label}`}
-              ref={(el) => {
-                chipRefs.current[i] = el;
-              }}
-              data-stack-chip
-              className="pointer-events-none absolute top-0 left-0 will-change-transform"
-              style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
-            >
-              <ChipPill chip={chip} />
-            </div>
-          ))}
-        </div>
+                <div
+                  ref={containerRef}
+                  className="absolute inset-0 cursor-grab select-none"
+                  style={{ touchAction: "none" }}
+                >
+                  {CHIPS.map((chip, i) => (
+                    <div
+                      key={`${resetKey}-${chip.label}`}
+                      ref={(el) => {
+                        chipRefs.current[i] = el;
+                      }}
+                      data-stack-chip
+                      className="pointer-events-none absolute top-0 left-0 will-change-transform"
+                      style={{
+                        transform: "translate3d(-9999px, -9999px, 0)",
+                      }}
+                    >
+                      <ChipPill chip={chip} />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </BlueprintCardFrame>
       </div>
     </div>
   );
@@ -333,27 +566,29 @@ function DualStackMarquee({
   }
 
   return (
-    <div
-      aria-label="Tech stack showcase"
-      className="relative flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle py-2.5 dark:border-foreground/5 dark:bg-foreground/5"
-      style={{
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-        maskImage:
-          "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-      }}
-    >
-      <VelocityMarqueeRow
-        chips={ROW_TOP_CHIPS}
-        baseVelocity={-2.1}
-        scrollVelocity={scrollVelocity}
-      />
-      <VelocityMarqueeRow
-        chips={ROW_BOTTOM_CHIPS}
-        baseVelocity={2.1}
-        scrollVelocity={scrollVelocity}
-      />
-    </div>
+    <BlueprintCardFrame radius={24}>
+      <div
+        aria-label="Tech stack showcase"
+        className="relative flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle py-2.5 dark:border-foreground/5 dark:bg-foreground/5"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
+        }}
+      >
+        <VelocityMarqueeRow
+          chips={ROW_TOP_CHIPS}
+          baseVelocity={-1.8}
+          scrollVelocity={scrollVelocity}
+        />
+        <VelocityMarqueeRow
+          chips={ROW_BOTTOM_CHIPS}
+          baseVelocity={1.8}
+          scrollVelocity={scrollVelocity}
+        />
+      </div>
+    </BlueprintCardFrame>
   );
 }
 
@@ -362,7 +597,7 @@ function VelocityMarqueeRow({
   baseVelocity,
   scrollVelocity,
 }: {
-  chips: Chip[];
+  chips: readonly Chip[];
   baseVelocity: number;
   scrollVelocity: MotionValue<number>;
 }): ReactNode {
@@ -422,6 +657,36 @@ function VelocityMarqueeRow({
   );
 }
 
+function ChipIcon({
+  chip,
+  sizeClass,
+}: {
+  chip: Chip;
+  sizeClass: string;
+}): ReactNode {
+  if (chip.lucideIcon) {
+    const Icon = chip.lucideIcon;
+    return (
+      <Icon
+        className={sizeClass}
+        {...(chip.iconColor ? { style: { color: chip.iconColor } } : {})}
+        strokeWidth={2.2}
+        aria-hidden="true"
+      />
+    );
+  }
+  return (
+    <img
+      src={chip.iconUrl}
+      alt=""
+      width={16}
+      height={16}
+      className={sizeClass}
+      draggable={false}
+    />
+  );
+}
+
 function MarqueeChip({
   chip,
   reducedMotion,
@@ -433,17 +698,10 @@ function MarqueeChip({
     <motion.div
       whileHover={reducedMotion ? {} : { y: -2 }}
       transition={{ type: "spring", stiffness: 360, damping: 22 }}
-      className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[rgba(10,10,10,0.08)] bg-surface px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors hover:border-[rgba(10,10,10,0.2)] sm:text-[14px] dark:border-foreground/8 dark:bg-background dark:text-foreground/85 dark:shadow-none dark:hover:border-white/20"
+      className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[rgba(10,10,10,0.08)] bg-surface px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors will-change-transform hover:border-[rgba(10,10,10,0.2)] sm:text-[14px] dark:border-foreground/8 dark:bg-background dark:text-foreground/85 dark:shadow-none dark:hover:border-white/20"
     >
       <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F1F3F5] p-1 ring-1 ring-[rgba(10,10,10,0.06)] transition-transform duration-200 will-change-transform group-hover:scale-[1.12] dark:bg-white/95 dark:ring-0">
-        <img
-          src={chip.iconUrl ?? `https://cdn.simpleicons.org/${chip.slug}`}
-          alt=""
-          width={16}
-          height={16}
-          className="h-4 w-4"
-          draggable={false}
-        />
+        <ChipIcon chip={chip} sizeClass="h-4 w-4" />
       </span>
       <span>{chip.label}</span>
     </motion.div>
@@ -453,7 +711,7 @@ function MarqueeChip({
 function ChipPill({ chip }: { chip: Chip }): ReactNode {
   return (
     <div
-      className="ring-1 ring-black/10 dark:ring-white/15 inline-flex items-center gap-1.5 p-1 pr-2 text-[13px] font-medium tracking-tight sm:gap-2 sm:text-[16px]"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tracking-tight ring-1 ring-black/10 dark:ring-white/15"
       style={{
         backgroundColor: chip.bg,
         color: chip.fg,
@@ -461,20 +719,13 @@ function ChipPill({ chip }: { chip: Chip }): ReactNode {
       }}
     >
       <span
-        className="inline-flex h-7 w-7 items-center justify-center bg-white/95 sm:h-8 sm:w-8"
+        className="inline-flex h-5 w-5 shrink-0 items-center justify-center bg-white/95"
         style={{ borderRadius: `${ICON_RADIUS}px` }}
         aria-hidden="true"
       >
-        <img
-          src={chip.iconUrl ?? `https://cdn.simpleicons.org/${chip.slug}`}
-          alt=""
-          width={18}
-          height={18}
-          className="h-4 w-4 sm:h-5 sm:w-5"
-          draggable={false}
-        />
+        <ChipIcon chip={chip} sizeClass="h-3.5 w-3.5" />
       </span>
-      <span>{chip.label}</span>
+      <span className="whitespace-nowrap">{chip.label}</span>
     </div>
   );
 }

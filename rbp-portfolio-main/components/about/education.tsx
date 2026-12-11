@@ -3,7 +3,11 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+import {
+  BLUEPRINT_EASE,
+  BLUEPRINT_VIEWPORT,
+  BlueprintCardFrame,
+} from "@/components/ui/blueprint-reveal";
 
 type Entry = {
   school: string;
@@ -27,40 +31,48 @@ export function Education(): ReactNode {
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
+      <motion.h3
+        initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={BLUEPRINT_VIEWPORT}
+        transition={{ duration: 0.45, ease: BLUEPRINT_EASE }}
+        className="text-foreground text-[15px] font-semibold tracking-tight will-change-transform"
+      >
         Education
-      </h3>
-      <div className="relative rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-2 sm:p-4 dark:border-foreground/5 dark:bg-foreground/5">
-        <ul className="flex flex-col gap-2">
-          {ENTRIES.map((entry, index) => (
-            <motion.li
-              key={`${entry.school}-${entry.period}`}
-              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                duration: 0.5,
-                delay: reducedMotion ? 0 : index * 0.08,
-                ease: EASE,
-              }}
-              className="flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:border-foreground/5 dark:bg-background dark:shadow-none"
-              style={{ minHeight: ROW_HEIGHT }}
-            >
-              <SchoolLogo entry={entry} />
-              <div className="flex min-w-0 flex-col">
-                <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
-                  {entry.school}
-                </span>
-                <span className="text-muted-foreground mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
-                  {entry.degree}
-                  <span className="text-foreground/35 mx-2">•</span>
-                  <span className="text-muted-foreground">{entry.period}</span>
-                </span>
-              </div>
-            </motion.li>
-          ))}
-        </ul>
-      </div>
+      </motion.h3>
+      <BlueprintCardFrame radius={32}>
+        <div className="relative rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-2 sm:p-4 dark:border-foreground/5 dark:bg-foreground/5">
+          <ul className="flex flex-col gap-2">
+            {ENTRIES.map((entry, index) => (
+              <motion.li
+                key={`${entry.school}-${entry.period}`}
+                initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={BLUEPRINT_VIEWPORT}
+                transition={{
+                  duration: 0.48,
+                  delay: reducedMotion ? 0 : index * 0.04,
+                  ease: BLUEPRINT_EASE,
+                }}
+                className="flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:border-foreground/5 dark:bg-background dark:shadow-none"
+                style={{ minHeight: ROW_HEIGHT }}
+              >
+                <SchoolLogo entry={entry} />
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
+                    {entry.school}
+                  </span>
+                  <span className="text-muted-foreground mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
+                    {entry.degree}
+                    <span className="text-foreground/35 mx-2">•</span>
+                    <span className="text-muted-foreground">{entry.period}</span>
+                  </span>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      </BlueprintCardFrame>
     </div>
   );
 }

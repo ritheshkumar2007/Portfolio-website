@@ -2,8 +2,6 @@
 
 import {
   motion,
-  useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -18,33 +16,37 @@ export const BLUEPRINT_SPRING = {
   stiffness: 220,
   damping: 26,
 } as const;
+export const BLUEPRINT_REVEAL_INITIAL = {
+  opacity: 0,
+  y: 28,
+  scale: 0.96,
+} as const;
+export const BLUEPRINT_REVEAL_ACTIVE = {
+  opacity: 1,
+  y: 0,
+  scale: 1,
+} as const;
 export const BLUEPRINT_VIEWPORT = {
-  once: true,
-  amount: 0.18,
+  once: false,
+  amount: 0.15,
+  margin: "-60px 0px -60px 0px",
 } as const;
 
 /**
- * Tracks scroll progress across ["start 92%", "start 35%"] and latches its
- * high-water mark so elements stay constructed once built ("once: true" feel)
- * while still scrubbing live during forward scroll.
+ * Smooths reversible scroll progress while elements enter and leave the viewport.
  */
-export function useLatchedBlueprintProgress(
-  target: RefObject<HTMLElement | null>,
+export function useBlueprintProgress(
+  target: RefObject<HTMLElement | null>
 ): MotionValue<number> {
   const { scrollYProgress } = useScroll({
     target,
-    offset: ["start 92%", "start 35%"],
+    offset: ["start 92%", "start 40%"],
   });
-  const latched = useMotionValue(0);
-
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const clamped = Math.max(0, Math.min(1, latest));
-    if (clamped > latched.get()) {
-      latched.set(clamped);
-    }
+  return useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 28,
+    mass: 0.65,
   });
-
-  return useSpring(latched, { stiffness: 200, damping: 28, mass: 0.65 });
 }
 
 /**
@@ -58,7 +60,7 @@ export function BlueprintRule({
 }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
-  const progress = useLatchedBlueprintProgress(ref);
+  const progress = useBlueprintProgress(ref);
   const scaleX = useTransform(progress, [0, 0.5], [0, 1], { clamp: true });
   const opacity = useTransform(progress, [0, 0.15, 0.6], [0, 0.85, 1], {
     clamp: true,
@@ -83,9 +85,7 @@ export function BlueprintRule({
 }
 
 /**
- * Stage 1 + Stage 2: Wraps a frosted surface card so it starts completely
- * invisible (opacity: 0), draws its 1px wireframe outline first (pathLength),
- * and expands its container (scale: 0.94 -> 1, opacity: 0 -> 1) on scroll.
+ * Reveals the surface as it enters the viewport and reverses the reveal as it leaves.
  */
 export function BlueprintCardFrame({
   children,
@@ -97,12 +97,15 @@ export function BlueprintCardFrame({
 }): ReactNode {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
-  const progress = useLatchedBlueprintProgress(frameRef);
+  const progress = useBlueprintProgress(frameRef);
 
-  const surfaceScale = useTransform(progress, [0.1, 0.72], [0.94, 1], {
+  const surfaceScale = useTransform(progress, [0.1, 0.72], [0.96, 1], {
     clamp: true,
   });
   const surfaceOpacity = useTransform(progress, [0.06, 0.55], [0, 1], {
+    clamp: true,
+  });
+  const surfaceY = useTransform(progress, [0.06, 0.72], [28, 0], {
     clamp: true,
   });
 
@@ -112,6 +115,7 @@ export function BlueprintCardFrame({
         style={{
           scale: reducedMotion ? 1 : surfaceScale,
           opacity: reducedMotion ? 1 : surfaceOpacity,
+          y: reducedMotion ? 0 : surfaceY,
         }}
         className={`will-change-transform ${className}`}
       >

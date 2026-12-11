@@ -6,6 +6,8 @@ import { useState, type ReactNode } from "react";
 
 import {
   BLUEPRINT_EASE,
+  BLUEPRINT_REVEAL_ACTIVE,
+  BLUEPRINT_REVEAL_INITIAL,
   BLUEPRINT_VIEWPORT,
   BlueprintCardFrame,
 } from "@/components/ui/blueprint-reveal";
@@ -34,7 +36,7 @@ const ENTRIES: Entry[] = [
 ];
 
 const COLLAPSED_COUNT = 2.5;
-const ROW_HEIGHT = 64;
+const ROW_HEIGHT = 72;
 const ROW_GAP = 8;
 
 export function Experience(): ReactNode {
@@ -49,17 +51,22 @@ export function Experience(): ReactNode {
   return (
     <div className="flex flex-col gap-3">
       <motion.h3
-        initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={
+          reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+        }
+        whileInView={BLUEPRINT_REVEAL_ACTIVE}
         viewport={BLUEPRINT_VIEWPORT}
-        transition={{ duration: 0.45, ease: BLUEPRINT_EASE }}
-        className="text-foreground text-[15px] font-semibold tracking-tight will-change-transform"
+        transition={{
+          duration: reducedMotion ? 0 : 0.45,
+          ease: BLUEPRINT_EASE,
+        }}
+        className="text-foreground text-[17px] font-semibold tracking-tight will-change-transform"
       >
         Experience
       </motion.h3>
       <BlueprintCardFrame radius={32}>
         <div
-          className={`relative overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle px-2 pt-2 dark:border-foreground/5 dark:bg-foreground/5 sm:px-4 sm:pt-4 ${
+          className={`bg-surface-subtle dark:border-foreground/5 dark:bg-foreground/5 relative overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] px-2 pt-2 sm:px-4 sm:pt-4 ${
             open || hiddenCount <= 0 ? "pb-2 sm:pb-4" : "pb-0"
           }`}
         >
@@ -76,77 +83,83 @@ export function Experience(): ReactNode {
               {ENTRIES.map((entry, index) => (
                 <motion.li
                   key={`${entry.company}-${entry.period}`}
-                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion
+                      ? BLUEPRINT_REVEAL_ACTIVE
+                      : BLUEPRINT_REVEAL_INITIAL
+                  }
+                  whileInView={BLUEPRINT_REVEAL_ACTIVE}
                   viewport={BLUEPRINT_VIEWPORT}
                   transition={{
-                    duration: 0.48,
+                    duration: reducedMotion ? 0 : 0.48,
                     delay: reducedMotion ? 0 : index * 0.04,
                     ease: BLUEPRINT_EASE,
                   }}
-                  className="flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:border-foreground/5 dark:bg-background dark:shadow-none"
+                  className="bg-surface dark:border-foreground/5 dark:bg-background flex items-center gap-4 rounded-3xl border border-[rgba(10,10,10,0.08)] p-2 shadow-[0_1px_4px_rgba(10,10,10,0.03)] will-change-transform dark:shadow-none"
                   style={{ minHeight: ROW_HEIGHT }}
                 >
-                <CompanyLogo entry={entry} />
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
-                    {entry.company}
-                  </span>
-                  <span className="text-muted-foreground mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
-                    {entry.role}
-                    <span className="text-foreground/35 mx-2">•</span>
-                    <span className="text-muted-foreground">{entry.period}</span>
-                  </span>
-                </div>
-              </motion.li>
-            ))}
-          </ul>
-        </motion.div>
+                  <CompanyLogo entry={entry} />
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-foreground text-[19px] font-semibold tracking-tight sm:text-[20px]">
+                      {entry.company}
+                    </span>
+                    <span className="text-muted-foreground mt-0.5 text-base tracking-tight sm:text-[17px]">
+                      {entry.role}
+                      <span className="text-foreground/35 mx-2">•</span>
+                      <span className="text-muted-foreground">
+                        {entry.period}
+                      </span>
+                    </span>
+                  </div>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
 
-        <AnimatePresence>
-          {!open && hiddenCount > 0 && (
-            <motion.div
-              key="fade"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0"
-              style={{
-                height: ROW_HEIGHT,
-                backdropFilter: "blur(10px)",
-                WebkitBackdropFilter: "blur(10px)",
-                maskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-              }}
-            />
-          )}
-        </AnimatePresence>
+          <AnimatePresence>
+            {!open && hiddenCount > 0 && (
+              <motion.div
+                key="fade"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0"
+                style={{
+                  height: ROW_HEIGHT,
+                  backdropFilter: "blur(10px)",
+                  WebkitBackdropFilter: "blur(10px)",
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 80%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 80%)",
+                }}
+              />
+            )}
+          </AnimatePresence>
 
-        {hiddenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className={`focus-ring text-foreground flex w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent text-[15px] font-medium tracking-tight ${
-              open
-                ? "relative mt-4"
-                : "absolute inset-x-0 bottom-0 z-10 py-3 sm:py-4"
-            }`}
-          >
-            {open ? "Show less" : `Show ${hiddenCount} more`}
-            <motion.span
-              animate={{ rotate: open ? 180 : 0 }}
-              transition={{ duration: 0.25 }}
-              className="inline-flex"
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              className={`focus-ring text-foreground flex w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent text-[17px] font-medium tracking-tight ${
+                open
+                  ? "relative mt-4"
+                  : "absolute inset-x-0 bottom-0 z-10 py-3 sm:py-4"
+              }`}
             >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </motion.span>
-          </button>
-        )}
+              {open ? "Show less" : `Show ${hiddenCount} more`}
+              <motion.span
+                animate={{ rotate: open ? 180 : 0 }}
+                transition={{ duration: 0.25 }}
+                className="inline-flex"
+              >
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </motion.span>
+            </button>
+          )}
         </div>
       </BlueprintCardFrame>
     </div>
@@ -157,7 +170,7 @@ function CompanyLogo({ entry }: { entry: Entry }): ReactNode {
   const initials = entry.company.charAt(0);
   return (
     <span
-      className="ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center bg-white ring-1 dark:ring-white/10"
+      className="ring-foreground/8 inline-flex h-14 w-14 shrink-0 items-center justify-center bg-white ring-1 dark:ring-white/10"
       aria-hidden="true"
       style={{
         borderRadius: 14,
@@ -168,13 +181,13 @@ function CompanyLogo({ entry }: { entry: Entry }): ReactNode {
         <img
           src={`https://cdn.simpleicons.org/${entry.slug}`}
           alt=""
-          width={24}
-          height={24}
-          className="h-6 w-6"
+          width={28}
+          height={28}
+          className="h-7 w-7"
           draggable={false}
         />
       ) : (
-        <span className="text-[18px] font-semibold tracking-tight text-white">
+        <span className="text-[20px] font-semibold tracking-tight text-white">
           {initials}
         </span>
       )}

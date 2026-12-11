@@ -14,6 +14,8 @@ import { useRef, type ReactNode } from "react";
 
 import {
   BLUEPRINT_EASE,
+  BLUEPRINT_REVEAL_ACTIVE,
+  BLUEPRINT_REVEAL_INITIAL,
   BLUEPRINT_VIEWPORT,
 } from "@/components/ui/blueprint-reveal";
 
@@ -90,7 +92,11 @@ export function FiveThings(): ReactNode {
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
-  const stageInView = useInView(stageRef, { once: true, amount: 0.14 });
+  const stageInView = useInView(stageRef, {
+    once: false,
+    amount: 0.15,
+    margin: "-60px 0px -60px 0px",
+  });
   const visible = reducedMotion || stageInView;
 
   // Continuous GPU-driven scroll progress across the desktop runway
@@ -118,23 +124,25 @@ export function FiveThings(): ReactNode {
         <div ref={runwayRef} className="relative hidden h-[230vh] lg:block">
           <div
             ref={stageRef}
-            className="mx-auto flex w-full max-w-[1080px] flex-col px-8 lg:sticky lg:top-0 lg:h-screen lg:justify-center lg:pt-16 lg:pb-6"
+            className="mx-auto flex w-full max-w-[1320px] flex-col px-6 sm:px-8 lg:sticky lg:top-0 lg:h-screen lg:justify-center lg:px-12 lg:pt-16 lg:pb-6"
           >
             {/* Header Bar */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+              initial={BLUEPRINT_REVEAL_INITIAL}
+              animate={
+                visible ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+              }
               transition={{ duration: 0.48, ease: BLUEPRINT_EASE }}
               className="mb-6 flex items-end justify-between gap-4 will-change-transform lg:mb-8"
             >
               <h2
                 id="five-things-heading"
-                className="text-4xl font-bold tracking-tight text-[#111827] xl:text-5xl dark:text-white"
+                className="text-4xl font-bold tracking-tight text-[#111827] xl:text-6xl dark:text-white"
               >
                 Five things I do well
               </h2>
 
-              <p className="max-w-xs text-right text-sm leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="max-w-xs text-right text-base leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
                 From first wireframe to cloud deployment: design, build, and
                 scale.
               </p>
@@ -142,12 +150,12 @@ export function FiveThings(): ReactNode {
 
             {/* Equal-Height 2-Column Sticky Body */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
+              initial={BLUEPRINT_REVEAL_INITIAL}
               animate={
-                visible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }
+                visible ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
               }
               transition={{ duration: 0.5, delay: 0.08, ease: BLUEPRINT_EASE }}
-              className="grid grid-cols-12 items-stretch gap-10 will-change-transform"
+              className="grid grid-cols-12 items-stretch gap-10 will-change-transform xl:gap-14"
             >
               {/* Left Column: Non-Interactive Scroll-Driven Rows (01 -> 05) */}
               <div className="relative col-span-8 grid grid-rows-5 select-none">
@@ -171,7 +179,7 @@ export function FiveThings(): ReactNode {
               {/* Right Column: Equal-Height Scroll-Driven Colored Card */}
               <div className="relative col-span-4 flex h-full flex-col">
                 <div
-                  className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl p-6 ring-1 ring-black/8 shadow-[0_18px_40px_-14px_rgba(10,10,10,0.18)] dark:ring-white/10 dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.65)]"
+                  className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl p-8 shadow-[0_18px_40px_-14px_rgba(10,10,10,0.18)] ring-1 ring-black/8 dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.65)] dark:ring-white/10"
                   style={{ contain: "layout paint" }}
                 >
                   {/* Layered Colored Backdrops Blending Smoothly with Scroll */}
@@ -221,7 +229,7 @@ export function FiveThings(): ReactNode {
 
       {/* Mobile (< 1024px) & Reduced Motion: Clean Scroll-Reveal Cards (No Sticky Runway, No Click Handlers) */}
       <div
-        className={`mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 ${
+        className={`mx-auto w-full max-w-[1320px] px-4 py-12 sm:px-6 sm:py-16 lg:px-12 lg:py-0 ${
           reducedMotion ? "block" : "block lg:hidden"
         }`}
       >
@@ -232,7 +240,7 @@ export function FiveThings(): ReactNode {
           >
             Five things I do well
           </h2>
-          <p className="max-w-xs text-sm leading-relaxed text-[#4B5563] md:text-right dark:text-[#9CA3AF]">
+          <p className="max-w-xs text-base leading-relaxed text-[#4B5563] md:text-right dark:text-[#9CA3AF]">
             From first wireframe to cloud deployment: design, build, and scale.
           </p>
         </div>
@@ -241,37 +249,41 @@ export function FiveThings(): ReactNode {
           {SERVICES.map((service, idx) => (
             <motion.article
               key={`mobile-${service.id}`}
-              initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={
+                reducedMotion
+                  ? BLUEPRINT_REVEAL_ACTIVE
+                  : BLUEPRINT_REVEAL_INITIAL
+              }
+              whileInView={BLUEPRINT_REVEAL_ACTIVE}
               viewport={BLUEPRINT_VIEWPORT}
               transition={{
-                duration: 0.48,
+                duration: reducedMotion ? 0 : 0.48,
                 delay: reducedMotion ? 0 : idx * 0.05,
                 ease: BLUEPRINT_EASE,
               }}
-              className="grid grid-cols-1 overflow-hidden rounded-3xl border border-black/10 bg-surface shadow-[0_12px_32px_-12px_rgba(10,10,10,0.12)] sm:grid-cols-[1.2fr_0.9fr] dark:border-white/10 dark:bg-neutral-950"
+              className="bg-surface grid grid-cols-1 overflow-hidden rounded-3xl border border-black/10 shadow-[0_12px_32px_-12px_rgba(10,10,10,0.12)] sm:grid-cols-[1.2fr_0.9fr] dark:border-white/10 dark:bg-neutral-950"
             >
-              <div className="flex flex-col justify-center gap-2 p-5 sm:p-6">
+              <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
                 <span className="font-mono text-xs font-medium tracking-wider text-[#4B5563] tabular-nums dark:text-[#9CA3AF]">
                   {service.index} →
                 </span>
                 <h3 className="text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl dark:text-white">
                   {service.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+                <p className="text-base leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
                   {service.description}
                 </p>
               </div>
               <div
                 style={{ backgroundColor: service.backdropColor }}
-                className="relative flex min-h-[240px] items-center justify-center p-5"
+                className="relative flex min-h-[280px] items-center justify-center p-6 sm:min-h-[320px]"
               >
                 <Image
                   src={service.image}
                   alt={service.imageAlt}
                   width={260}
                   height={350}
-                  className="h-auto max-h-[200px] w-auto object-contain"
+                  className="h-auto max-h-[240px] w-auto object-contain sm:max-h-[280px]"
                 />
                 <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#0A0A0A] tabular-nums shadow-sm">
                   {service.index} / {totalLabel}
@@ -317,7 +329,7 @@ function ScrollServiceRow({
   const inactiveOpacity = useTransform(activeOpacity, [0, 1], [1, 0]);
 
   return (
-    <div className="relative flex items-center px-6 py-4 xl:py-5">
+    <div className="relative flex items-center px-6 py-5 xl:py-6">
       {/* Bottom Hairline Divider (fades out while pill passes over) */}
       <motion.span
         aria-hidden="true"
@@ -333,10 +345,10 @@ function ScrollServiceRow({
         <span className="font-mono text-xs font-medium tracking-wider text-[#4B5563] tabular-nums dark:text-[#9CA3AF]">
           {service.index} →
         </span>
-        <span className="text-3xl font-semibold leading-[1.06] tracking-tight text-[#111827] xl:text-4xl dark:text-white">
+        <span className="text-3xl leading-[1.06] font-semibold tracking-tight text-[#111827] xl:text-4xl dark:text-white">
           {service.title}
         </span>
-        <span className="max-w-xs justify-self-end text-left text-sm leading-snug text-[#4B5563] dark:text-[#9CA3AF]">
+        <span className="max-w-xs justify-self-end text-left text-base leading-snug text-[#4B5563] dark:text-[#9CA3AF]">
           {service.description}
         </span>
       </motion.div>
@@ -345,15 +357,15 @@ function ScrollServiceRow({
       <motion.div
         aria-hidden="true"
         style={{ opacity: activeOpacity }}
-        className="pointer-events-none absolute inset-x-6 inset-y-4 z-20 grid grid-cols-[52px_minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-4 will-change-[opacity] xl:inset-y-5"
+        className="pointer-events-none absolute inset-x-6 inset-y-5 z-20 grid grid-cols-[52px_minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-4 will-change-[opacity] xl:inset-y-6"
       >
         <span className="font-mono text-xs font-medium tracking-wider text-white/90 tabular-nums dark:text-[#0A0A0A]/85">
           {service.index} →
         </span>
-        <span className="text-3xl font-semibold leading-[1.06] tracking-tight text-white xl:text-4xl dark:text-[#0A0A0A]">
+        <span className="text-3xl leading-[1.06] font-semibold tracking-tight text-white xl:text-4xl dark:text-[#0A0A0A]">
           {service.title}
         </span>
-        <span className="max-w-xs justify-self-end text-left text-sm leading-snug text-white/85 dark:text-[#0A0A0A]/80">
+        <span className="max-w-xs justify-self-end text-left text-base leading-snug text-white/85 dark:text-[#0A0A0A]/80">
           {service.description}
         </span>
       </motion.div>
@@ -411,13 +423,13 @@ function ScrollPreviewImage({
     continuousIndex,
     [index - 1, index, index + 1],
     [22, 0, -22],
-    { clamp: true },
+    { clamp: true }
   );
   const scale = useTransform(
     continuousIndex,
     [index - 0.85, index, index + 0.85],
     [0.95, 1, 0.96],
-    { clamp: true },
+    { clamp: true }
   );
 
   return (

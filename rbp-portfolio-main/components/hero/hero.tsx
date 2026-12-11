@@ -1,5 +1,6 @@
 "use client";
 
+import { Cloud, Code2, Github, GraduationCap, Linkedin } from "lucide-react";
 import {
   motion,
   useMotionValue,
@@ -19,6 +20,7 @@ import {
 } from "react";
 
 import { useCurtain } from "@/components/layout/curtain-context";
+import { profile } from "@/lib/config";
 import { HeroCtas } from "./hero-ctas";
 import { WavingHand } from "./waving-hand";
 
@@ -34,14 +36,19 @@ function useIsMounted(): boolean {
   return useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false,
+    () => false
   );
 }
 
-const HEADLINE_LINES = ["Full Stack Developer", "& DevOps Engineer"] as const;
+const HEADLINE_LINES = [
+  "Building Digital",
+  "Experiences &",
+  "Cloud-Powered",
+  "Systems.",
+] as const;
 
 const SUBTITLE_TEXT =
-  "Computer Science student building scalable web applications, clean interfaces, and cloud-ready systems.";
+  "I build modern web applications, intuitive interfaces, and scalable systems with a focus on clean design and reliable engineering.";
 
 function SoftReveal({
   children,
@@ -57,9 +64,7 @@ function SoftReveal({
   return (
     <motion.span
       initial={
-        reducedMotion
-          ? false
-          : { y: 18, opacity: 0, filter: "blur(4px)" }
+        reducedMotion ? false : { y: 18, opacity: 0, filter: "blur(4px)" }
       }
       animate={
         reducedMotion || active
@@ -123,32 +128,33 @@ export function Hero(): ReactNode {
   };
 
   return (
-    <section id="home" ref={heroRef} className="relative w-full">
-      <div className="mx-auto w-full max-w-[1080px] px-4 pt-10 pb-6 sm:px-6 sm:pt-14 sm:pb-8 lg:px-8">
-
-        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-[1.05fr_1fr] md:gap-6 lg:gap-10">
+    <section
+      id="home"
+      ref={heroRef}
+      className="relative w-full lg:flex lg:min-h-[90vh] lg:items-center"
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-4 pt-12 pb-6 max-[380px]:pt-20 sm:px-6 sm:pt-16 sm:pb-8 lg:px-12 lg:pt-16 lg:pb-12">
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-[1.05fr_1fr] md:gap-8 lg:gap-12">
           <motion.div
-            style={reducedMotion ? {} : { opacity: scrollOpacity, y: scrollTextY }}
-            className="flex flex-col gap-4 will-change-transform"
+            style={
+              reducedMotion ? {} : { opacity: scrollOpacity, y: scrollTextY }
+            }
+            className="flex flex-col gap-4 will-change-transform sm:gap-5"
           >
-            <p className="flex flex-wrap items-center text-[20px] leading-tight font-medium tracking-tight text-foreground">
+            <p className="text-foreground flex flex-wrap items-center text-[19px] leading-tight font-medium tracking-tight sm:text-[21px] lg:text-[23px]">
               <motion.span
                 initial={reducedMotion ? false : { y: 8, opacity: 0 }}
-                animate={
-                  active ? { y: 0, opacity: 1 } : { y: 8, opacity: 0 }
-                }
+                animate={active ? { y: 0, opacity: 1 } : { y: 8, opacity: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
                 className="inline-block will-change-transform"
               >
                 Hii
               </motion.span>
 
-              <span className="relative mx-1 inline-flex h-[1.25em] w-[1.25em] items-center justify-center align-middle">
+              <span className="relative ml-1 inline-flex h-[1.25em] w-[1.25em] items-center justify-center align-middle">
                 {heroHandMounted ? (
                   <motion.span
-                    {...(reducedMotion
-                      ? {}
-                      : { layoutId: "hero-waving-hand" })}
+                    {...(reducedMotion ? {} : { layoutId: "hero-waving-hand" })}
                     aria-hidden="true"
                     transition={{
                       layout: { type: "spring", ...HAND_GLIDE_SPRING },
@@ -171,30 +177,34 @@ export function Hero(): ReactNode {
 
               <motion.span
                 initial={reducedMotion ? false : { y: 8, opacity: 0 }}
-                animate={
-                  active ? { y: 0, opacity: 1 } : { y: 8, opacity: 0 }
-                }
+                animate={active ? { y: 0, opacity: 1 } : { y: 8, opacity: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
                 className="inline-block will-change-transform"
               >
-                , I&rsquo;m Rithesh
+                , I&rsquo;m Rithesh Kumar
               </motion.span>
             </p>
 
-            <h1 className="text-[2rem] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[2.5rem] lg:text-[2.95rem]">
+            <h1 className="text-foreground max-w-[14ch] text-[2.6rem] leading-[1.08] font-medium tracking-[-0.055em] sm:text-[3.4rem] lg:text-[4.25rem]">
               {HEADLINE_LINES.map((line, idx) => (
                 <SoftReveal
                   key={line}
-                  delay={reducedMotion ? 0 : 0.24 + idx * 0.06}
+                  delay={reducedMotion ? 0 : 0.2 + idx * 0.055}
                   active={active}
                   reducedMotion={reducedMotion}
                 >
-                  <span className="sm:whitespace-nowrap">{line}</span>
+                  <span>{line}</span>
                 </SoftReveal>
               ))}
             </h1>
 
-            <p className="max-w-[34ch] text-[18px] leading-[1.45] tracking-tight text-muted-foreground sm:text-[22px] sm:leading-[1.4]">
+            <p className="text-foreground/75 text-[15px] font-semibold tracking-[0.02em] sm:text-[17px] lg:text-lg">
+              Full-Stack Developer{" "}
+              <span className="text-foreground/35 px-1">|</span> Cloud &amp;
+              DevOps
+            </p>
+
+            <p className="text-muted-foreground max-w-[50ch] text-base leading-[1.7] tracking-tight sm:text-lg lg:text-[19px]">
               <SoftReveal
                 delay={reducedMotion ? 0 : 0.36}
                 active={active}
@@ -205,14 +215,45 @@ export function Hero(): ReactNode {
             </p>
 
             <HeroCtas />
+
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+              transition={{
+                duration: 0.6,
+                delay: reducedMotion ? 0 : 0.5,
+                ease: EASE,
+              }}
+              role="group"
+              aria-label="Social profiles"
+              className="flex items-center gap-2 pt-1"
+            >
+              <span className="text-muted-foreground mr-1 text-xs font-medium">
+                Find me on
+              </span>
+              <a
+                aria-label="GitHub profile"
+                href={profile.socials.github}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-ring border-foreground/10 text-foreground/75 hover:border-foreground/25 hover:bg-foreground/5 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
+              >
+                <Github aria-hidden="true" className="h-4 w-4" />
+              </a>
+              <a
+                aria-label="LinkedIn profile"
+                href={profile.socials.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-ring border-foreground/10 text-foreground/75 hover:border-foreground/25 hover:bg-foreground/5 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
+              >
+                <Linkedin aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </motion.div>
           </motion.div>
 
           <motion.div
-            initial={
-              reducedMotion
-                ? false
-                : { opacity: 0, scale: 0.96, y: 16 }
-            }
+            initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
             animate={
               active
                 ? { opacity: 1, scale: 1, y: 0 }
@@ -229,12 +270,12 @@ export function Hero(): ReactNode {
             <div
               onPointerMove={handlePortraitMove}
               onPointerLeave={handlePortraitLeave}
-              className="relative flex aspect-square w-full max-w-[380px] items-end justify-center sm:max-w-[440px] md:max-w-[490px] lg:max-w-[540px]"
+              className="relative flex aspect-square w-full max-w-[360px] items-end justify-center sm:max-w-[420px] md:max-w-[480px]"
             >
               {/* Subtle dark behind-subject radial spotlight for natural depth separation */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-[6%] -z-10 rounded-full opacity-0 transition-opacity duration-500 dark:opacity-100 dark:bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.07),transparent_68%)]"
+                className="pointer-events-none absolute inset-[6%] -z-10 rounded-full opacity-0 transition-opacity duration-500 dark:bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.07),transparent_68%)] dark:opacity-100"
               />
 
               {/* Pixel-locked cutouts with natural studio color grading, ambient drop-shadow, and subtle film grain */}
@@ -248,16 +289,16 @@ export function Hero(): ReactNode {
                         transformPerspective: 900,
                       }
                 }
-                className="relative h-full w-full will-change-transform [filter:brightness(0.96)_contrast(1.06)_saturate(0.94)_drop-shadow(0_18px_30px_rgba(17,24,39,0.12))] transition-[filter] duration-500 ease-in-out dark:[filter:brightness(0.94)_contrast(1.08)_saturate(0.92)_drop-shadow(0_24px_38px_rgba(0,0,0,0.85))]"
+                className="relative h-full w-full [filter:brightness(0.96)_contrast(1.06)_saturate(0.94)_drop-shadow(0_18px_30px_rgba(17,24,39,0.12))] transition-[filter] duration-500 ease-in-out will-change-transform dark:[filter:brightness(0.94)_contrast(1.08)_saturate(0.92)_drop-shadow(0_24px_38px_rgba(0,0,0,0.85))]"
               >
                 <Image
                   src={DARK_CUTOUT_PORTRAIT}
                   alt="Rithesh Kumar portrait"
                   fill
                   priority
-                  sizes="(min-width: 1024px) 540px, (min-width: 768px) 490px, 100vw"
+                  sizes="(min-width: 1024px) 480px, (min-width: 768px) 480px, 100vw"
                   draggable={false}
-                  className="select-none object-contain object-bottom"
+                  className="object-contain object-bottom select-none"
                 />
 
                 {mounted ? (
@@ -276,9 +317,9 @@ export function Hero(): ReactNode {
                       alt=""
                       fill
                       priority
-                      sizes="(min-width: 1024px) 540px, (min-width: 768px) 490px, 100vw"
+                      sizes="(min-width: 1024px) 480px, (min-width: 768px) 480px, 100vw"
                       draggable={false}
-                      className="select-none object-contain object-bottom"
+                      className="object-contain object-bottom select-none"
                     />
                   </motion.div>
                 ) : (
@@ -287,9 +328,9 @@ export function Hero(): ReactNode {
                     alt=""
                     fill
                     priority
-                    sizes="(min-width: 1024px) 540px, (min-width: 768px) 490px, 100vw"
+                    sizes="(min-width: 1024px) 480px, (min-width: 768px) 480px, 100vw"
                     draggable={false}
-                    className="pointer-events-none block select-none object-contain object-bottom dark:hidden"
+                    className="pointer-events-none block object-contain object-bottom select-none dark:hidden"
                   />
                 )}
 
@@ -304,6 +345,30 @@ export function Hero(): ReactNode {
               </motion.div>
             </div>
           </motion.div>
+        </div>
+
+        <div className="border-foreground/10 mt-8 grid grid-cols-1 gap-4 border-t pt-6 sm:mt-12 sm:grid-cols-3 sm:gap-6 sm:pt-8">
+          {[
+            { label: "Full Stack Development", mark: "01", Icon: Code2 },
+            { label: "Cloud & DevOps", mark: "02", Icon: Cloud },
+            {
+              label: "Computer Science Student",
+              mark: "03",
+              Icon: GraduationCap,
+            },
+          ].map(({ label, mark, Icon }) => (
+            <div key={label} className="flex items-center gap-3 py-1.5">
+              <span className="text-muted-foreground/70 font-mono text-[10px] tracking-wider">
+                {mark}
+              </span>
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCE8E2] text-[#526b5f] dark:bg-[#22332b] dark:text-[#c2d6c9]">
+                <Icon aria-hidden="true" className="h-4 w-4" />
+              </span>
+              <span className="text-foreground/75 text-[15px] font-medium tracking-tight sm:text-base">
+                {label}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

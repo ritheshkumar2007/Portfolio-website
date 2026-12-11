@@ -48,12 +48,17 @@ html {
   color-scheme: light;
 }
 
+@media (min-width: 1024px) {
+  html {
+    font-size: 17px;
+  }
+}
+
 html.dark {
   color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -74,7 +79,7 @@ body {
 
 .collector-showcase {
   overflow: hidden;
-  padding-block: clamp(0.5rem, 1.5vw, 1.25rem);
+  padding-block: clamp(1.25rem, 3vw, 2rem);
   background: var(--background);
 }
 
@@ -100,7 +105,7 @@ body {
 }
 
 .collector-card-entry {
-  flex: 0 0 clamp(6.5rem, 11vw, 11rem);
+  flex: 0 0 clamp(7.5rem, 13vw, 13rem);
   aspect-ratio: 0.72;
   transform-style: preserve-3d;
 }
@@ -115,7 +120,7 @@ body {
     0 1px 3px rgba(0, 0, 0, 0.06);
   height: 100%;
   overflow: hidden;
-  padding: 0.5rem;
+  padding: 0.625rem;
   position: relative;
   transform-style: preserve-3d;
   transition:
@@ -140,7 +145,7 @@ body {
     0 20px 44px rgba(0, 0, 0, 0.55),
     0 6px 16px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  padding: 0.45rem;
+  padding: 0.55rem;
 }
 
 .dark .collector-card:hover {
@@ -165,9 +170,11 @@ body {
 }
 
 .collector-card-spotlight {
-  background: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgba(10, 10, 10, 0.05),
-      transparent 64%);
+  background: radial-gradient(
+    circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(10, 10, 10, 0.05),
+    transparent 64%
+  );
   border-radius: inherit;
   inset: -2px;
   pointer-events: none;
@@ -176,9 +183,11 @@ body {
 }
 
 .dark .collector-card-spotlight {
-  background: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgb(255 255 255 / 10%),
-      transparent 64%);
+  background: radial-gradient(
+    circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 255 255 / 10%),
+    transparent 64%
+  );
 }
 
 @media (max-width: 767px) {
@@ -320,7 +329,6 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 }
 
 @media (max-width: 850px) {
-
   .site-frame,
   .site-corner {
     display: none;
@@ -375,9 +383,11 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 }
 
 .project-card__spotlight {
-  background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgba(10, 10, 10, 0.04),
-      transparent 65%);
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(10, 10, 10, 0.04),
+    transparent 65%
+  );
   inset: 0;
   opacity: 0;
   pointer-events: none;
@@ -387,9 +397,11 @@ html[data-theme-anim="1"]::view-transition-new(root) {
 }
 
 .dark .project-card__spotlight {
-  background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgb(255 255 255 / 8%),
-      transparent 65%);
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(255 255 255 / 8%),
+    transparent 65%
+  );
 }
 
 .project-card:hover .project-card__spotlight {

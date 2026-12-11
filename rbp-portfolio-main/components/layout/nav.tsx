@@ -77,7 +77,7 @@ function NavThemeToggle(): ReactNode {
           : "Toggle theme"
       }
       aria-pressed={mounted ? isDark : undefined}
-      className="focus-ring relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(10,10,10,0.08)] bg-[rgba(255,255,255,0.85)] shadow-[0_6px_20px_-6px_rgba(10,10,10,0.08)] backdrop-blur-md transition-colors hover:bg-surface-subtle dark:border-white/12 dark:bg-background/80 dark:hover:bg-white/10"
+      className="focus-ring hover:bg-surface-subtle dark:bg-background/80 relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(10,10,10,0.08)] bg-[rgba(255,255,255,0.85)] shadow-[0_6px_20px_-6px_rgba(10,10,10,0.08)] backdrop-blur-md transition-colors dark:border-white/12 dark:hover:bg-white/10"
     >
       <motion.span
         aria-hidden="true"
@@ -86,12 +86,12 @@ function NavThemeToggle(): ReactNode {
         className="relative h-4 w-4 will-change-transform"
       >
         <Sun
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-opacity duration-200 ${
+          className={`text-foreground absolute inset-0 h-4 w-4 transition-opacity duration-200 ${
             mounted && isDark ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         />
         <Moon
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-opacity duration-200 ${
+          className={`text-foreground absolute inset-0 h-4 w-4 transition-opacity duration-200 ${
             mounted && !isDark ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         />
@@ -106,7 +106,7 @@ export function Nav(): ReactNode {
   const navActive = Boolean(reducedMotion || curtainOpened);
 
   return (
-    <motion.div
+    <motion.header
       initial={reducedMotion ? false : { opacity: 0, y: -14 }}
       animate={navActive ? { opacity: 1, y: 0 } : { opacity: 0, y: -14 }}
       transition={{
@@ -114,11 +114,47 @@ export function Nav(): ReactNode {
         delay: reducedMotion ? 0 : 0.12,
         ease: EASE,
       }}
-      className="fixed top-4 right-4 z-[100] will-change-transform sm:top-6 sm:right-8"
+      className="absolute top-3 left-1/2 z-[100] w-[calc(100%-1rem)] max-w-[1320px] -translate-x-1/2 will-change-transform sm:top-5 sm:w-[calc(100%-3rem)]"
     >
-      <Magnetic strength={0.2} maxOffset={5}>
-        <NavThemeToggle />
-      </Magnetic>
-    </motion.div>
+      <nav
+        aria-label="Main navigation"
+        className="border-foreground/10 bg-background/80 flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 py-2 shadow-[0_12px_40px_-24px_rgba(10,10,10,0.3)] backdrop-blur-xl max-[380px]:flex-wrap max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:py-2 sm:min-h-16 sm:gap-5 sm:px-6 sm:py-3"
+      >
+        <a
+          href="#home"
+          className="focus-ring font-script text-foreground shrink-0 text-[1.75rem] leading-none font-bold tracking-normal sm:text-3xl"
+        >
+          Rithesh
+        </a>
+
+        <div className="flex min-w-0 items-center justify-center gap-3 max-[380px]:order-3 max-[380px]:w-full max-[380px]:justify-between max-[380px]:gap-1 sm:gap-5 lg:gap-8">
+          {[
+            { label: "Home", href: "#home" },
+            { label: "Projects", href: "#projects" },
+            { label: "Skills", href: "#skills" },
+            { label: "About", href: "#about" },
+            { label: "Contact", href: "#contact" },
+          ].map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              className="focus-ring text-foreground/65 hover:text-foreground font-sans text-[10px] font-medium tracking-[0.14em] whitespace-nowrap uppercase transition-colors max-sm:text-[9px] max-sm:tracking-[0.04em] sm:text-xs sm:tracking-[0.16em] md:text-sm lg:text-base lg:tracking-[0.2em]"
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+
+        <Magnetic
+          strength={0.15}
+          maxOffset={3}
+          className="max-[380px]:order-2 max-[380px]:ml-auto"
+        >
+          <div className="max-[360px]:order-2 max-[360px]:scale-90">
+            <NavThemeToggle />
+          </div>
+        </Magnetic>
+      </nav>
+    </motion.header>
   );
 }

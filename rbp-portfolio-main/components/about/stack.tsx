@@ -26,6 +26,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
   BLUEPRINT_EASE,
+  BLUEPRINT_REVEAL_ACTIVE,
+  BLUEPRINT_REVEAL_INITIAL,
   BLUEPRINT_VIEWPORT,
   BlueprintCardFrame,
 } from "@/components/ui/blueprint-reveal";
@@ -263,8 +265,9 @@ export function Stack(): ReactNode {
   const [resetKey, setResetKey] = useState(0);
 
   const physicsInView = useInView(physicsWrapperRef, {
-    once: true,
-    amount: 0.25,
+    once: false,
+    amount: 0.15,
+    margin: "-60px 0px -60px 0px",
   });
 
   useEffect(() => {
@@ -274,14 +277,17 @@ export function Stack(): ReactNode {
     const measure = measureRef.current;
     if (!container || !measure) return;
 
+    const chipElements = [...chipRefs.current];
     let cancelled = false;
     let cleanup: (() => void) | undefined;
     const timers: number[] = [];
 
     // Hide all chip elements until their staggered drop spawns them
-    for (const el of chipRefs.current) {
+    for (const el of chipElements) {
       if (el) {
         el.style.transform = "translate3d(-9999px, -9999px, 0)";
+        el.style.opacity = "0";
+        el.style.transition = "opacity 220ms ease";
       }
     }
 
@@ -319,21 +325,21 @@ export function Stack(): ReactNode {
         height - WALL_PAD + wallThickness / 2,
         width * 3,
         wallThickness,
-        { isStatic: true },
+        { isStatic: true }
       );
       const leftWall = Bodies.rectangle(
         WALL_PAD - wallThickness / 2,
         height / 2,
         wallThickness,
         height * 4,
-        { isStatic: true },
+        { isStatic: true }
       );
       const rightWall = Bodies.rectangle(
         width - WALL_PAD + wallThickness / 2,
         height / 2,
         wallThickness,
         height * 4,
-        { isStatic: true },
+        { isStatic: true }
       );
       World.add(world, [floor, leftWall, rightWall]);
 
@@ -350,7 +356,7 @@ export function Stack(): ReactNode {
           const spread = ((i * 7) % 11) / 10;
           const t = Math.max(
             0,
-            Math.min(1, spread + (Math.random() - 0.5) * 0.16),
+            Math.min(1, spread + (Math.random() - 0.5) * 0.16)
           );
           const x = minX + t * (maxX - minX);
           const y = -20 - (i % 2) * 14;
@@ -365,6 +371,8 @@ export function Stack(): ReactNode {
           });
           Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.06);
           World.add(world, body);
+          const el = chipElements[i];
+          if (el) el.style.opacity = "1";
           activeStates.push({ index: i, body, width: w, height: h });
         }, i * DROP_STAGGER_MS);
 
@@ -379,7 +387,7 @@ export function Stack(): ReactNode {
         wheelTarget.removeEventListener("wheel", wheelTarget.mousewheel);
         wheelTarget.removeEventListener(
           "DOMMouseScroll",
-          wheelTarget.mousewheel,
+          wheelTarget.mousewheel
         );
       }
 
@@ -406,7 +414,7 @@ export function Stack(): ReactNode {
       let raf = 0;
       const tick = (): void => {
         for (const s of activeStates) {
-          const el = chipRefs.current[s.index];
+          const el = chipElements[s.index];
           if (!el) continue;
           const { x, y } = s.body.position;
           el.style.transform = `translate3d(${x - s.width / 2}px, ${y - s.height / 2}px, 0) rotate(${s.body.angle}rad)`;
@@ -433,7 +441,10 @@ export function Stack(): ReactNode {
         });
         for (const s of activeStates) {
           const minBodyX = WALL_PAD + s.width / 2 + 2;
-          const maxBodyX = Math.max(minBodyX, newW - WALL_PAD - s.width / 2 - 2);
+          const maxBodyX = Math.max(
+            minBodyX,
+            newW - WALL_PAD - s.width / 2 - 2
+          );
           if (s.body.position.x > maxBodyX) {
             Body.setPosition(s.body, { x: maxBodyX, y: s.body.position.y });
           }
@@ -459,19 +470,28 @@ export function Stack(): ReactNode {
         window.clearTimeout(timer);
       }
       cleanup?.();
+      container.style.cursor = "grab";
+      for (const el of chipElements) {
+        if (el) el.style.opacity = "0";
+      }
     };
   }, [physicsInView, reducedMotion, resetKey]);
 
   return (
     <div className="flex flex-col">
       <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={
+          reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+        }
+        whileInView={BLUEPRINT_REVEAL_ACTIVE}
         viewport={BLUEPRINT_VIEWPORT}
-        transition={{ duration: 0.45, ease: BLUEPRINT_EASE }}
+        transition={{
+          duration: reducedMotion ? 0 : 0.45,
+          ease: BLUEPRINT_EASE,
+        }}
         className="mb-3 flex items-center gap-3 will-change-transform"
       >
-        <h3 className="text-foreground text-[15px] font-semibold tracking-tight">
+        <h3 className="text-foreground text-[17px] font-semibold tracking-tight">
           Stack
         </h3>
       </motion.div>
@@ -480,7 +500,7 @@ export function Stack(): ReactNode {
 
       <div ref={physicsWrapperRef} className="mt-8">
         <BlueprintCardFrame radius={32}>
-          <div className="relative h-80 overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle sm:h-72 dark:border-foreground/5 dark:bg-foreground/5">
+          <div className="bg-surface-subtle dark:border-foreground/5 dark:bg-foreground/5 relative h-80 overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] sm:h-72">
             {reducedMotion ? (
               <div className="flex h-full flex-wrap content-start items-start gap-2 overflow-y-auto p-5">
                 {CHIPS.map((chip) => (
@@ -493,7 +513,7 @@ export function Stack(): ReactNode {
                   type="button"
                   onClick={() => setResetKey((k) => k + 1)}
                   aria-label="Reset stack"
-                  className="focus-ring absolute top-3 right-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[rgba(10,10,10,0.12)] bg-surface text-foreground shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] dark:border-foreground/8 dark:bg-background dark:text-foreground/70 dark:shadow-none dark:hover:text-foreground"
+                  className="focus-ring bg-surface text-foreground dark:border-foreground/8 dark:bg-background dark:text-foreground/70 dark:hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[rgba(10,10,10,0.12)] shadow-sm transition-colors hover:border-[rgba(10,10,10,0.25)] dark:shadow-none"
                 >
                   <RotateCcw
                     className="h-4 w-4"
@@ -527,6 +547,7 @@ export function Stack(): ReactNode {
                       className="pointer-events-none absolute top-0 left-0 will-change-transform"
                       style={{
                         transform: "translate3d(-9999px, -9999px, 0)",
+                        opacity: 0,
                       }}
                     >
                       <ChipPill chip={chip} />
@@ -554,7 +575,7 @@ function DualStackMarquee({
     return (
       <div
         aria-label="Tech stack showcase"
-        className="relative overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-3 dark:border-foreground/5 dark:bg-foreground/5"
+        className="bg-surface-subtle dark:border-foreground/5 dark:bg-foreground/5 relative overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] p-3"
       >
         <div className="flex flex-wrap gap-2">
           {CHIPS.map((chip) => (
@@ -569,7 +590,7 @@ function DualStackMarquee({
     <BlueprintCardFrame radius={24}>
       <div
         aria-label="Tech stack showcase"
-        className="relative flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] bg-surface-subtle py-2.5 dark:border-foreground/5 dark:bg-foreground/5"
+        className="bg-surface-subtle dark:border-foreground/5 dark:bg-foreground/5 relative flex flex-col gap-1.5 overflow-hidden rounded-3xl border border-[rgba(10,10,10,0.08)] py-2.5"
         style={{
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
@@ -610,7 +631,7 @@ function VelocityMarqueeRow({
     stiffness: 400,
   });
   const velocityBoost = useTransform(smoothVelocity, (v) =>
-    Math.min(1.8, Math.abs(v) / 600),
+    Math.min(1.8, Math.abs(v) / 600)
   );
 
   useAnimationFrame((_, delta) => {
@@ -698,9 +719,9 @@ function MarqueeChip({
     <motion.div
       whileHover={reducedMotion ? {} : { y: -2 }}
       transition={{ type: "spring", stiffness: 360, damping: 22 }}
-      className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[rgba(10,10,10,0.08)] bg-surface px-3 py-1.5 text-[13px] font-medium tracking-tight text-foreground shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors will-change-transform hover:border-[rgba(10,10,10,0.2)] sm:text-[14px] dark:border-foreground/8 dark:bg-background dark:text-foreground/85 dark:shadow-none dark:hover:border-white/20"
+      className="group bg-surface text-foreground dark:border-foreground/8 dark:bg-background dark:text-foreground/85 inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[rgba(10,10,10,0.08)] px-4 py-2 text-[15px] font-medium tracking-tight shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors will-change-transform hover:border-[rgba(10,10,10,0.2)] sm:text-base dark:shadow-none dark:hover:border-white/20"
     >
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#F1F3F5] p-1 ring-1 ring-[rgba(10,10,10,0.06)] transition-transform duration-200 will-change-transform group-hover:scale-[1.12] dark:bg-white/95 dark:ring-0">
+      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1F3F5] p-1.5 ring-1 ring-[rgba(10,10,10,0.06)] transition-transform duration-200 will-change-transform group-hover:scale-[1.12] dark:bg-white/95 dark:ring-0">
         <ChipIcon chip={chip} sizeClass="h-4 w-4" />
       </span>
       <span>{chip.label}</span>

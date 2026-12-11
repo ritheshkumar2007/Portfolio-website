@@ -24,7 +24,6 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Fragment,
   useEffect,
   useRef,
   useState,
@@ -34,12 +33,16 @@ import {
 
 import {
   BLUEPRINT_EASE,
+  BLUEPRINT_REVEAL_ACTIVE,
+  BLUEPRINT_REVEAL_INITIAL,
   BLUEPRINT_VIEWPORT,
-  useLatchedBlueprintProgress,
+  useBlueprintProgress,
 } from "@/components/ui/blueprint-reveal";
 import { profile } from "@/lib/config";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const PROJECT_IMAGE_REVEAL_START = 0.24;
+const PROJECT_IMAGE_REVEAL_END = 0.9;
 
 type ProjectId = "project-1" | "project-2" | "project-3" | "project-4";
 
@@ -68,7 +71,8 @@ const PROJECTS: readonly Project[] = [
     year: "2026",
     shortTitle: "eatsome.",
     category: "Frontend · API Integration",
-    title: "eatsome. — Restaurant browsing in React.js powered by the Yelp API.",
+    title:
+      "eatsome. — Restaurant browsing in React.js powered by the Yelp API.",
     story:
       "Built a fast neighborhood discovery experience combining modular React.js state management with live Yelp Fusion search. Designed responsive filtering by cuisine, price tier, and rating so diners can compare spots effortlessly on any screen.",
     metricPill: "2026 · React + API",
@@ -172,33 +176,48 @@ export function Projects({
   const totalLabel = String(items.length).padStart(2, "0");
 
   return (
-    <section id="projects" className="relative w-full scroll-mt-20 overflow-x-clip">
-      <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8">
+    <section
+      id="projects"
+      className="relative w-full scroll-mt-20 overflow-x-clip py-12 sm:py-16 lg:py-24"
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-12">
         {withHeadline ? (
-          <div className="mb-12 sm:mb-16">
+          <div className="mb-16 sm:mb-20 lg:mb-24">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <motion.h2
-                initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={
+                  reducedMotion
+                    ? BLUEPRINT_REVEAL_ACTIVE
+                    : BLUEPRINT_REVEAL_INITIAL
+                }
+                whileInView={BLUEPRINT_REVEAL_ACTIVE}
                 viewport={BLUEPRINT_VIEWPORT}
-                transition={{ duration: 0.5, ease: BLUEPRINT_EASE }}
-                className="font-serif text-[2.2rem] font-medium leading-[1.06] tracking-tight text-foreground will-change-transform sm:text-[2.75rem] lg:text-[3rem]"
+                transition={{
+                  duration: reducedMotion ? 0 : 0.5,
+                  ease: BLUEPRINT_EASE,
+                }}
+                className="text-foreground font-serif text-[2.5rem] leading-[1.06] font-medium tracking-tight will-change-transform sm:text-[3rem] lg:text-[3.5rem]"
               >
                 My projects
               </motion.h2>
               <motion.p
-                initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={
+                  reducedMotion
+                    ? BLUEPRINT_REVEAL_ACTIVE
+                    : BLUEPRINT_REVEAL_INITIAL
+                }
+                whileInView={BLUEPRINT_REVEAL_ACTIVE}
                 viewport={BLUEPRINT_VIEWPORT}
                 transition={{
-                  duration: 0.5,
+                  duration: reducedMotion ? 0 : 0.5,
                   delay: reducedMotion ? 0 : 0.04,
                   ease: BLUEPRINT_EASE,
                 }}
-                className="max-w-[38ch] text-[15px] leading-[1.55] tracking-tight text-muted-foreground will-change-transform sm:text-[16px]"
+                className="text-muted-foreground max-w-[42ch] text-base leading-[1.6] tracking-tight will-change-transform sm:text-lg"
               >
                 From playful experiments to cloud-native systems — each build
-                layered with depth, clean interfaces, and real engineering craft.
+                layered with depth, clean interfaces, and real engineering
+                craft.
               </motion.p>
             </div>
           </div>
@@ -206,19 +225,16 @@ export function Projects({
 
         <div className="flex flex-col">
           {items.map((project, index) => (
-            <Fragment key={project.id}>
-              <ProjectDepthShowcase
-                project={project}
-                totalLabel={totalLabel}
-                reverseOnDesktop={index % 2 === 1}
-                reducedMotion={reducedMotion}
-                priority={index < 2}
-                onSelect={() => setSelectedProject(project)}
-              />
-              {index < items.length - 1 ? (
-                <ScrollBloomingDivider reducedMotion={reducedMotion} />
-              ) : null}
-            </Fragment>
+            <ProjectDepthShowcase
+              key={project.id}
+              project={project}
+              totalLabel={totalLabel}
+              reverseOnDesktop={index % 2 === 1}
+              reducedMotion={reducedMotion}
+              priority={index < 2}
+              dividerIndex={index > 0 ? index - 1 : null}
+              onSelect={() => setSelectedProject(project)}
+            />
           ))}
         </div>
 
@@ -226,7 +242,7 @@ export function Projects({
           <div className="mt-12 flex justify-center">
             <Link
               href="/projects"
-              className="focus-ring group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-black/12 bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle dark:border-white/12 dark:bg-background dark:hover:bg-white/5"
+              className="focus-ring group bg-surface text-foreground hover:bg-surface-subtle dark:bg-background inline-flex cursor-pointer items-center gap-2 rounded-xl border border-black/12 px-5 py-2.5 text-sm font-medium transition-colors dark:border-white/12 dark:hover:bg-white/5"
             >
               View all projects
               <ArrowRight
@@ -254,6 +270,7 @@ function ProjectDepthShowcase({
   reverseOnDesktop,
   reducedMotion,
   priority,
+  dividerIndex,
   onSelect,
 }: {
   project: Project;
@@ -261,6 +278,7 @@ function ProjectDepthShowcase({
   reverseOnDesktop: boolean;
   reducedMotion: boolean;
   priority: boolean;
+  dividerIndex: number | null;
   onSelect: () => void;
 }): ReactNode {
   const rowRef = useRef<HTMLElement | null>(null);
@@ -270,24 +288,26 @@ function ProjectDepthShowcase({
     offset: ["start end", "end start"],
   });
 
-  // Scroll Progress Reveal (["start 92%", "start 35%"], latched)
-  const buildProgress = useLatchedBlueprintProgress(rowRef);
+  const buildProgress = useBlueprintProgress(rowRef);
   const stageOpacity = useTransform(buildProgress, [0.05, 0.48], [0, 1], {
     clamp: true,
   });
-  const stageScale = useTransform(buildProgress, [0.08, 0.68], [0.94, 1], {
+  const stageScale = useTransform(buildProgress, [0.08, 0.68], [0.96, 1], {
+    clamp: true,
+  });
+  const stageY = useTransform(buildProgress, [0.05, 0.68], [28, 0], {
     clamp: true,
   });
   const mediaClip = useTransform(
     buildProgress,
-    [0.24, 0.9],
+    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
     ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
-    { clamp: true },
+    { clamp: true }
   );
   const floatOpacity = useTransform(buildProgress, [0.42, 0.9], [0, 1], {
     clamp: true,
   });
-  const floatScale = useTransform(buildProgress, [0.42, 0.9], [0.94, 1], {
+  const floatScale = useTransform(buildProgress, [0.42, 0.9], [0.96, 1], {
     clamp: true,
   });
 
@@ -302,20 +322,20 @@ function ProjectDepthShowcase({
   const pointerY = useMotionValue(0);
   const tiltRotateX = useSpring(
     useTransform(pointerY, [-0.5, 0.5], [4.5, -4.5]),
-    { stiffness: 220, damping: 24 },
+    { stiffness: 220, damping: 24 }
   );
   const tiltRotateY = useSpring(
     useTransform(pointerX, [-0.5, 0.5], [-5.5, 5.5]),
-    { stiffness: 220, damping: 24 },
+    { stiffness: 220, damping: 24 }
   );
-  const badgeShiftX = useSpring(
-    useTransform(pointerX, [-0.5, 0.5], [-8, 8]),
-    { stiffness: 220, damping: 24 },
-  );
-  const badgeShiftY = useSpring(
-    useTransform(pointerY, [-0.5, 0.5], [-6, 6]),
-    { stiffness: 220, damping: 24 },
-  );
+  const badgeShiftX = useSpring(useTransform(pointerX, [-0.5, 0.5], [-8, 8]), {
+    stiffness: 220,
+    damping: 24,
+  });
+  const badgeShiftY = useSpring(useTransform(pointerY, [-0.5, 0.5], [-6, 6]), {
+    stiffness: 220,
+    damping: 24,
+  });
 
   const handleMouseMove = (event: MouseEvent<HTMLButtonElement>): void => {
     if (reducedMotion) return;
@@ -332,200 +352,241 @@ function ProjectDepthShowcase({
   };
 
   return (
-    <article
-      ref={rowRef}
-      className="grid grid-cols-1 items-center gap-6 py-4 md:grid-cols-12 md:gap-8 lg:gap-12"
-    >
-      {/* 4-Layer 3D Depth Parallax Stage */}
-      <div
-        className={`md:col-span-6 ${
-          reverseOnDesktop ? "md:order-2" : "md:order-1"
-        }`}
+    <>
+      {dividerIndex !== null ? (
+        <ScrollBloomingDivider
+          index={dividerIndex}
+          progress={buildProgress}
+          reducedMotion={reducedMotion}
+        />
+      ) : null}
+      <article
+        ref={rowRef}
+        className="grid grid-cols-1 items-center gap-8 py-8 md:grid-cols-12 md:gap-10 md:py-10 lg:gap-12 lg:py-12"
       >
+        {/* 4-Layer 3D Depth Parallax Stage */}
         <div
-          className="px-2 py-4 sm:px-4 sm:py-5"
-          style={{ perspective: "1100px" }}
+          className={`md:col-span-6 ${
+            reverseOnDesktop ? "md:order-2" : "md:order-1"
+          }`}
         >
+          <div
+            className="px-2 py-5 sm:px-5 sm:py-7 lg:px-6"
+            style={{ perspective: "1100px" }}
+          >
+            <motion.button
+              type="button"
+              onClick={onSelect}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              aria-label={`Open project story for ${project.shortTitle}`}
+              data-cursor="project"
+              style={{
+                rotateX: reducedMotion ? 0 : tiltRotateX,
+                rotateY: reducedMotion ? 0 : tiltRotateY,
+                transformStyle: "preserve-3d",
+              }}
+              className="focus-ring group relative block w-full cursor-pointer text-left will-change-transform"
+            >
+              {/* Layer 1: Back Architectural Dot-Grid & Ambient Glow (translateZ -40px, y: 25 -> -25) */}
+              <motion.div
+                aria-hidden="true"
+                style={{
+                  y: reducedMotion ? 0 : layer1Y,
+                  opacity: reducedMotion ? 1 : stageOpacity,
+                  transform: "translateZ(-40px)",
+                }}
+                className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-black/8 bg-[radial-gradient(rgba(10,10,10,0.13)_1px,transparent_1px)] [background-size:16px_16px] shadow-inner will-change-transform sm:-inset-4 dark:border-white/10 dark:bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)]"
+              >
+                <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_50%_40%,rgba(10,10,10,0.06),transparent_70%)] dark:bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.08),transparent_70%)]" />
+              </motion.div>
+
+              {/* Layer 2: Main Project Screen (Stage 2 scale 0.94->1 + Stage 3 clip-path curtain wipe) */}
+              <motion.div
+                style={{
+                  opacity: reducedMotion ? 1 : stageOpacity,
+                  scale: reducedMotion ? 1 : stageScale,
+                  y: reducedMotion ? 0 : stageY,
+                  transform: "translateZ(0px)",
+                }}
+                className="bg-surface-subtle relative overflow-hidden rounded-3xl shadow-[0_22px_50px_-14px_rgba(0,0,0,0.16)] ring-1 ring-black/10 transition-shadow duration-500 will-change-transform group-hover:shadow-[0_28px_60px_-14px_rgba(0,0,0,0.22)] dark:bg-neutral-900 dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)] dark:ring-white/10"
+              >
+                <motion.div
+                  style={{
+                    scale: reducedMotion ? 1 : layer2Scale,
+                    clipPath: reducedMotion ? "inset(0% 0% 0% 0%)" : mediaClip,
+                  }}
+                  className="relative w-full will-change-transform"
+                >
+                  <div
+                    className="relative w-full"
+                    style={{ aspectRatio: "16 / 10" }}
+                  >
+                    <Image
+                      src={project.image}
+                      alt={project.imageAlt}
+                      fill
+                      priority={priority}
+                      sizes="(min-width: 1024px) 640px, 100vw"
+                      className="object-cover transition-[filter,transform] duration-500 group-hover:scale-[1.025] dark:brightness-95 dark:group-hover:brightness-100"
+                    />
+                  </div>
+                </motion.div>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-black/10 ring-inset dark:ring-white/10"
+                />
+              </motion.div>
+
+              {/* Layer 3: Floating Project-Specific UI Component Card (bottom-left, y: 45 -> -45) */}
+              <motion.div
+                aria-hidden="true"
+                style={{
+                  y: reducedMotion ? 0 : layer3Y,
+                  opacity: reducedMotion ? 1 : floatOpacity,
+                  scale: reducedMotion ? 1 : floatScale,
+                  transform: "translateZ(26px)",
+                }}
+                className="pointer-events-none absolute -bottom-4 -left-1.5 z-10 w-[212px] will-change-transform sm:-bottom-5 sm:-left-5 sm:w-[244px]"
+              >
+                <FloatingProjectSnippet projectId={project.id} />
+              </motion.div>
+
+              {/* Layer 4: Foreground Metric / Year Pill (top-right, y: 60 -> -60 + extra mouse-tilt) */}
+              <motion.div
+                aria-hidden="true"
+                style={{
+                  y: reducedMotion ? 0 : layer4Y,
+                  opacity: reducedMotion ? 1 : floatOpacity,
+                  scale: reducedMotion ? 1 : floatScale,
+                  transform: "translateZ(46px)",
+                }}
+                className="pointer-events-none absolute -top-3 -right-1.5 z-20 will-change-transform sm:-top-4 sm:-right-4"
+              >
+                <motion.div
+                  style={{
+                    x: reducedMotion ? 0 : badgeShiftX,
+                    y: reducedMotion ? 0 : badgeShiftY,
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-black/12 bg-white/92 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-[#0A0A0A] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md dark:border-white/18 dark:bg-neutral-950/92 dark:text-[#F8F9FA] dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.8)]"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A] dark:bg-white" />
+                  <span>{project.metricPill}</span>
+                </motion.div>
+              </motion.div>
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Editorial Copy Column — Stage 4 staggered rise on scroll */}
+        <div
+          className={`flex flex-col items-start justify-center gap-2.5 sm:gap-3 md:col-span-6 ${
+            reverseOnDesktop ? "md:order-1" : "md:order-2"
+          }`}
+        >
+          <motion.div
+            initial={
+              reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+            }
+            whileInView={BLUEPRINT_REVEAL_ACTIVE}
+            viewport={BLUEPRINT_VIEWPORT}
+            transition={{
+              duration: reducedMotion ? 0 : 0.45,
+              delay: reducedMotion ? 0 : 0.04,
+              ease: BLUEPRINT_EASE,
+            }}
+            className="flex flex-wrap items-center gap-2 will-change-transform"
+          >
+            <span className="text-foreground/70 font-mono text-xs font-semibold tracking-widest tabular-nums">
+              {project.indexLabel} / {totalLabel}
+            </span>
+            <span className="h-3 w-px bg-black/15 dark:bg-white/15" />
+            <span className="text-muted-foreground text-xs font-medium tracking-tight">
+              {project.category}
+            </span>
+          </motion.div>
+
+          <motion.h3
+            initial={
+              reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+            }
+            whileInView={BLUEPRINT_REVEAL_ACTIVE}
+            viewport={BLUEPRINT_VIEWPORT}
+            transition={{
+              duration: reducedMotion ? 0 : 0.45,
+              delay: reducedMotion ? 0 : 0.08,
+              ease: BLUEPRINT_EASE,
+            }}
+            className="text-foreground text-[1.35rem] leading-[1.25] font-medium tracking-tight will-change-transform sm:text-[1.5rem] lg:text-[1.7rem]"
+          >
+            {project.title}
+          </motion.h3>
+
+          <motion.p
+            initial={
+              reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+            }
+            whileInView={BLUEPRINT_REVEAL_ACTIVE}
+            viewport={BLUEPRINT_VIEWPORT}
+            transition={{
+              duration: reducedMotion ? 0 : 0.45,
+              delay: reducedMotion ? 0 : 0.12,
+              ease: BLUEPRINT_EASE,
+            }}
+            className="text-muted-foreground text-base leading-[1.6] tracking-tight will-change-transform sm:text-[17px] lg:text-lg"
+          >
+            {project.story}
+          </motion.p>
+
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {project.tech.map((tag, tagIndex) => (
+              <motion.span
+                key={tag}
+                initial={
+                  reducedMotion
+                    ? BLUEPRINT_REVEAL_ACTIVE
+                    : BLUEPRINT_REVEAL_INITIAL
+                }
+                whileInView={BLUEPRINT_REVEAL_ACTIVE}
+                viewport={BLUEPRINT_VIEWPORT}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.4,
+                  delay: reducedMotion ? 0 : 0.14 + tagIndex * 0.04,
+                  ease: BLUEPRINT_EASE,
+                }}
+                className="bg-surface text-foreground/85 rounded-full border border-black/10 px-3 py-1 text-[13px] font-medium tracking-tight will-change-transform sm:px-3.5 sm:text-sm dark:border-white/10 dark:bg-white/5"
+              >
+                {tag}
+              </motion.span>
+            ))}
+          </div>
+
           <motion.button
             type="button"
             onClick={onSelect}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            aria-label={`Open project story for ${project.shortTitle}`}
-            data-cursor="project"
-            style={{
-              rotateX: reducedMotion ? 0 : tiltRotateX,
-              rotateY: reducedMotion ? 0 : tiltRotateY,
-              transformStyle: "preserve-3d",
+            initial={
+              reducedMotion ? BLUEPRINT_REVEAL_ACTIVE : BLUEPRINT_REVEAL_INITIAL
+            }
+            whileInView={BLUEPRINT_REVEAL_ACTIVE}
+            viewport={BLUEPRINT_VIEWPORT}
+            whileHover={reducedMotion ? {} : { x: 2 }}
+            whileTap={reducedMotion ? {} : { scale: 0.98 }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.45,
+              delay: reducedMotion ? 0 : 0.24,
+              ease: BLUEPRINT_EASE,
             }}
-            className="focus-ring group relative block w-full cursor-pointer text-left will-change-transform"
+            className="focus-ring group bg-surface text-foreground hover:bg-surface-subtle mt-1 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-black/12 px-5 py-3 text-sm font-medium shadow-[0_6px_18px_-8px_rgba(0,0,0,0.12)] transition-colors will-change-transform hover:border-black/25 sm:text-base dark:border-white/12 dark:bg-white/[0.04] dark:hover:border-white/25 dark:hover:bg-white/[0.08]"
           >
-            {/* Layer 1: Back Architectural Dot-Grid & Ambient Glow (translateZ -40px, y: 25 -> -25) */}
-            <motion.div
+            <span>View project story</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
               aria-hidden="true"
-              style={{
-                y: reducedMotion ? 0 : layer1Y,
-                opacity: reducedMotion ? 1 : stageOpacity,
-                transform: "translateZ(-40px)",
-              }}
-              className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-black/8 bg-[radial-gradient(rgba(10,10,10,0.13)_1px,transparent_1px)] [background-size:16px_16px] shadow-inner dark:border-white/10 dark:bg-[radial-gradient(rgba(255,255,255,0.14)_1px,transparent_1px)] will-change-transform sm:-inset-4"
-            >
-              <div className="absolute inset-0 rounded-[2rem] bg-[radial-gradient(circle_at_50%_40%,rgba(10,10,10,0.06),transparent_70%)] dark:bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.08),transparent_70%)]" />
-            </motion.div>
-
-            {/* Layer 2: Main Project Screen (Stage 2 scale 0.94->1 + Stage 3 clip-path curtain wipe) */}
-            <motion.div
-              style={{
-                opacity: reducedMotion ? 1 : stageOpacity,
-                scale: reducedMotion ? 1 : stageScale,
-                transform: "translateZ(0px)",
-              }}
-              className="relative overflow-hidden rounded-3xl bg-surface-subtle ring-1 ring-black/10 shadow-[0_22px_50px_-14px_rgba(0,0,0,0.16)] transition-shadow duration-500 group-hover:shadow-[0_28px_60px_-14px_rgba(0,0,0,0.22)] dark:bg-neutral-900 dark:ring-white/10 dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)] will-change-transform"
-            >
-              <motion.div
-                style={{
-                  scale: reducedMotion ? 1 : layer2Scale,
-                  clipPath: reducedMotion ? "inset(0% 0% 0% 0%)" : mediaClip,
-                }}
-                className="relative w-full will-change-transform"
-              >
-                <div className="relative w-full" style={{ aspectRatio: "16 / 10" }}>
-                  <Image
-                    src={project.image}
-                    alt={project.imageAlt}
-                    fill
-                    priority={priority}
-                    sizes="(min-width: 1024px) 580px, 100vw"
-                    className="object-cover transition-[filter,transform] duration-500 group-hover:scale-[1.025] dark:brightness-95 dark:group-hover:brightness-100"
-                  />
-                </div>
-              </motion.div>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/10 dark:ring-white/10"
-              />
-            </motion.div>
-
-            {/* Layer 3: Floating Project-Specific UI Component Card (bottom-left, y: 45 -> -45) */}
-            <motion.div
-              aria-hidden="true"
-              style={{
-                y: reducedMotion ? 0 : layer3Y,
-                opacity: reducedMotion ? 1 : floatOpacity,
-                scale: reducedMotion ? 1 : floatScale,
-                transform: "translateZ(26px)",
-              }}
-              className="pointer-events-none absolute -bottom-4 -left-1.5 z-10 w-[212px] sm:-bottom-5 sm:-left-5 sm:w-[244px] will-change-transform"
-            >
-              <FloatingProjectSnippet projectId={project.id} />
-            </motion.div>
-
-            {/* Layer 4: Foreground Metric / Year Pill (top-right, y: 60 -> -60 + extra mouse-tilt) */}
-            <motion.div
-              aria-hidden="true"
-              style={{
-                y: reducedMotion ? 0 : layer4Y,
-                opacity: reducedMotion ? 1 : floatOpacity,
-                scale: reducedMotion ? 1 : floatScale,
-                transform: "translateZ(46px)",
-              }}
-              className="pointer-events-none absolute -top-3 -right-1.5 z-20 sm:-top-4 sm:-right-4 will-change-transform"
-            >
-              <motion.div
-                style={{
-                  x: reducedMotion ? 0 : badgeShiftX,
-                  y: reducedMotion ? 0 : badgeShiftY,
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-black/12 bg-white/92 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-[#0A0A0A] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md dark:border-white/18 dark:bg-neutral-950/92 dark:text-[#F8F9FA] dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.8)]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A] dark:bg-white" />
-                <span>{project.metricPill}</span>
-              </motion.div>
-            </motion.div>
+            />
           </motion.button>
         </div>
-      </div>
-
-      {/* Editorial Copy Column — Stage 4 staggered rise on scroll */}
-      <div
-        className={`flex flex-col items-start justify-center gap-2.5 sm:gap-3 md:col-span-6 ${
-          reverseOnDesktop ? "md:order-1" : "md:order-2"
-        }`}
-      >
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={BLUEPRINT_VIEWPORT}
-          transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.04, ease: BLUEPRINT_EASE }}
-          className="flex flex-wrap items-center gap-2 will-change-transform"
-        >
-          <span className="font-mono text-xs font-semibold tracking-widest text-foreground/70 tabular-nums">
-            {project.indexLabel} / {totalLabel}
-          </span>
-          <span className="h-3 w-px bg-black/15 dark:bg-white/15" />
-          <span className="text-xs font-medium tracking-tight text-muted-foreground">
-            {project.category}
-          </span>
-        </motion.div>
-
-        <motion.h3
-          initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={BLUEPRINT_VIEWPORT}
-          transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.08, ease: BLUEPRINT_EASE }}
-          className="text-[1.2rem] font-medium leading-[1.22] tracking-tight text-foreground will-change-transform sm:text-[1.35rem] lg:text-[1.45rem]"
-        >
-          {project.title}
-        </motion.h3>
-
-        <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={BLUEPRINT_VIEWPORT}
-          transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.12, ease: BLUEPRINT_EASE }}
-          className="text-[13.5px] leading-[1.52] tracking-tight text-muted-foreground will-change-transform sm:text-[14px] lg:text-[14.5px]"
-        >
-          {project.story}
-        </motion.p>
-
-        <div className="flex flex-wrap gap-1.5 pt-0.5">
-          {project.tech.map((tag, tagIndex) => (
-            <motion.span
-              key={tag}
-              initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={BLUEPRINT_VIEWPORT}
-              transition={{
-                duration: 0.4,
-                delay: reducedMotion ? 0 : 0.14 + tagIndex * 0.04,
-                ease: BLUEPRINT_EASE,
-              }}
-              className="rounded-full border border-black/10 bg-surface px-2.5 py-0.5 text-[11.5px] font-medium tracking-tight text-foreground/85 will-change-transform sm:text-[12px] dark:border-white/10 dark:bg-white/5"
-            >
-              {tag}
-            </motion.span>
-          ))}
-        </div>
-
-        <motion.button
-          type="button"
-          onClick={onSelect}
-          initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={BLUEPRINT_VIEWPORT}
-          whileHover={reducedMotion ? {} : { x: 2 }}
-          whileTap={reducedMotion ? {} : { scale: 0.98 }}
-          transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.24, ease: BLUEPRINT_EASE }}
-          className="focus-ring group mt-1 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-black/12 bg-surface px-4 py-2 text-[13px] font-medium text-foreground shadow-[0_6px_18px_-8px_rgba(0,0,0,0.12)] transition-colors will-change-transform hover:border-black/25 hover:bg-surface-subtle sm:text-sm dark:border-white/12 dark:bg-white/[0.04] dark:hover:border-white/25 dark:hover:bg-white/[0.08]"
-        >
-          <span>View project story</span>
-          <ArrowRight
-            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </motion.button>
-      </div>
-    </article>
+      </article>
+    </>
   );
 }
 
@@ -638,26 +699,59 @@ const BLOOM_MILESTONES = [
 ] as const;
 
 function ScrollBloomingDivider({
+  index,
+  progress,
   reducedMotion,
 }: {
+  index: number;
+  progress: MotionValue<number>;
   reducedMotion: boolean;
 }): ReactNode {
-  const dividerRef = useRef<HTMLDivElement | null>(null);
-  const progress = useLatchedBlueprintProgress(dividerRef);
-
-  const wrapperOpacity = useTransform(progress, [0, 0.18], [0, 1], {
-    clamp: true,
-  });
-  const stemLength = useTransform(progress, [0.05, 0.92], [0, 1], {
-    clamp: true,
-  });
+  const isRightToLeft = index % 2 === 1;
+  const milestones = isRightToLeft
+    ? [...BLOOM_MILESTONES]
+        .reverse()
+        .map((node) => ({ ...node, at: 1 - node.at }))
+    : [...BLOOM_MILESTONES];
+  const orderedNodes = milestones.map((node) => ({
+    ...node,
+    at:
+      PROJECT_IMAGE_REVEAL_START +
+      (PROJECT_IMAGE_REVEAL_END - PROJECT_IMAGE_REVEAL_START) * node.at,
+  }));
+  const wrapperOpacity = useTransform(
+    progress,
+    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_START + 0.14],
+    [0, 1],
+    {
+      clamp: true,
+    }
+  );
+  const stemLength = useTransform(
+    progress,
+    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
+    [0, 1],
+    { clamp: true }
+  );
+  const stemOffset = useTransform(stemLength, [0, 1], [1, 0]);
+  const dotX = useTransform(
+    progress,
+    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_END],
+    isRightToLeft ? [800, 0] : [0, 800],
+    { clamp: true }
+  );
+  const dotOpacity = useTransform(
+    progress,
+    [PROJECT_IMAGE_REVEAL_START, PROJECT_IMAGE_REVEAL_START + 0.14],
+    [0, 1],
+    { clamp: true }
+  );
 
   return (
     <motion.div
-      ref={dividerRef}
       aria-hidden="true"
       style={{ opacity: reducedMotion ? 1 : wrapperOpacity }}
-      className="relative my-6 h-16 w-full select-none text-foreground sm:my-10 sm:h-20"
+      className="text-foreground relative my-6 h-16 w-full select-none sm:my-10 sm:h-20"
     >
       {/* Monochrome Self-Drawing Architectural Branch */}
       <svg
@@ -672,14 +766,24 @@ function ScrollBloomingDivider({
           strokeOpacity="0.55"
           strokeWidth="1.5"
           strokeLinecap="round"
-          style={{ pathLength: reducedMotion ? 1 : stemLength }}
+          style={{
+            pathLength: reducedMotion ? 1 : stemLength,
+            pathOffset: reducedMotion || !isRightToLeft ? 0 : stemOffset,
+          }}
+        />
+        <motion.circle
+          cx={reducedMotion ? 400 : dotX}
+          cy="8"
+          r="2.75"
+          fill="currentColor"
+          style={{ opacity: reducedMotion ? 1 : dotOpacity }}
         />
       </svg>
 
       {/* 3-Stage Geometric Bloom Nodes */}
-      {BLOOM_MILESTONES.map((node, idx) => (
+      {orderedNodes.map((node) => (
         <GeometricBloomNode
-          key={idx}
+          key={node.xPct}
           xPct={node.xPct}
           yPct={node.yPct}
           milestone={node.at}
@@ -704,26 +808,17 @@ function GeometricBloomNode({
   scrollYProgress: MotionValue<number>;
   reducedMotion: boolean;
 }): ReactNode {
-  const start = Math.max(0, milestone - 0.16);
-  const mid = milestone;
-  const end = Math.min(1, milestone + 0.14);
-
-  // Stage 1: dot (0.2, 0deg) -> Stage 2: half-expanded (0.7, 45deg) -> Stage 3: bloomed (1.0, 90deg)
-  const scale = useTransform(scrollYProgress, [start, mid, end], [0.2, 0.7, 1], {
+  const start = Math.max(0, milestone - 0.1);
+  const end = Math.min(1, milestone + 0.1);
+  const scale = useTransform(scrollYProgress, [start, end], [0, 1], {
     clamp: true,
   });
-  const rotate = useTransform(
-    scrollYProgress,
-    [start, mid, end],
-    [0, 45, 90],
-    { clamp: true },
-  );
-  const petalOpacity = useTransform(
-    scrollYProgress,
-    [start, mid, end],
-    [0, 0.45, 1],
-    { clamp: true },
-  );
+  const rotate = useTransform(scrollYProgress, [start, end], [-45, 0], {
+    clamp: true,
+  });
+  const petalOpacity = useTransform(scrollYProgress, [start, end], [0, 1], {
+    clamp: true,
+  });
 
   return (
     <motion.div
@@ -733,7 +828,7 @@ function GeometricBloomNode({
         x: "-50%",
         y: "-50%",
         scale: reducedMotion ? 1 : scale,
-        rotate: reducedMotion ? 90 : rotate,
+        rotate: reducedMotion ? 0 : rotate,
       }}
       className="pointer-events-none absolute flex h-8 w-8 items-center justify-center will-change-transform"
     >
@@ -806,26 +901,24 @@ function ProjectModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
-            initial={
-              reducedMotion ? false : { opacity: 0, scale: 0.96, y: 16 }
-            }
+            initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reducedMotion ? {} : { opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.28, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-black/10 bg-white/95 p-5 text-foreground shadow-2xl backdrop-blur-xl sm:p-7 dark:border-white/15 dark:bg-neutral-950/95"
+            className="text-foreground relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-black/10 bg-white/95 p-5 shadow-2xl backdrop-blur-xl sm:p-7 dark:border-white/15 dark:bg-neutral-950/95"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close project story"
-              className="focus-ring absolute top-4 right-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-surface-subtle text-foreground/80 transition-colors hover:text-foreground dark:border-white/12 dark:bg-white/10"
+              className="focus-ring bg-surface-subtle text-foreground/80 hover:text-foreground absolute top-4 right-4 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/10 transition-colors dark:border-white/12 dark:bg-white/10"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div
-              className="relative mb-5 w-full overflow-hidden rounded-2xl bg-surface-subtle ring-1 ring-inset ring-black/10 dark:bg-white/5 dark:ring-white/10"
+              className="bg-surface-subtle relative mb-5 w-full overflow-hidden rounded-2xl ring-1 ring-black/10 ring-inset dark:bg-white/5 dark:ring-white/10"
               style={{ aspectRatio: "16 / 10" }}
             >
               <Image
@@ -838,48 +931,48 @@ function ProjectModal({
             </div>
 
             <div className="mb-3 flex flex-wrap items-center gap-2.5">
-              <span className="font-mono text-xs font-medium tracking-widest text-foreground/75 tabular-nums">
+              <span className="text-foreground/75 font-mono text-xs font-medium tracking-widest tabular-nums">
                 {project.indexLabel} / {totalLabel}
               </span>
-              <span className="rounded-full border border-black/10 bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground dark:border-white/12 dark:bg-white/5">
+              <span className="bg-surface-subtle text-muted-foreground rounded-full border border-black/10 px-2.5 py-0.5 text-[11px] font-medium dark:border-white/12 dark:bg-white/5">
                 {project.metricPill}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 {project.category}
               </span>
             </div>
 
             <h3
               id="project-modal-title"
-              className="text-[1.45rem] font-medium leading-[1.2] tracking-tight text-foreground sm:text-[1.75rem]"
+              className="text-foreground text-[1.45rem] leading-[1.2] font-medium tracking-tight sm:text-[1.75rem]"
             >
               {project.title}
             </h3>
 
-            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground mt-4 text-base leading-relaxed sm:text-lg">
               {project.story}
             </p>
 
-            <div className="mt-5 rounded-2xl border border-black/8 bg-surface-subtle/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-              <h4 className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-foreground/80 uppercase">
+            <div className="bg-surface-subtle/70 mt-5 rounded-2xl border border-black/8 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+              <h4 className="text-foreground/80 mb-1.5 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Architecture Notes
               </h4>
-              <p className="text-[14px] leading-relaxed text-muted-foreground">
+              <p className="text-muted-foreground text-[15px] leading-relaxed sm:text-base">
                 {project.architecture}
               </p>
             </div>
 
             <div className="mt-5">
-              <h4 className="mb-2 text-xs font-semibold tracking-wider text-foreground/75 uppercase">
+              <h4 className="text-foreground/75 mb-2 text-xs font-semibold tracking-wider uppercase">
                 Design &amp; Engineering Highlights
               </h4>
-              <ul className="space-y-1.5 text-[14px] leading-relaxed text-muted-foreground">
+              <ul className="text-muted-foreground space-y-2 text-[15px] leading-relaxed sm:text-base">
                 {project.highlights.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1 w-1 shrink-0 rounded-full bg-foreground/50"
+                      className="bg-foreground/50 mt-2 h-1 w-1 shrink-0 rounded-full"
                     />
                     <span>{item}</span>
                   </li>
@@ -891,7 +984,7 @@ function ProjectModal({
               {project.tech.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-black/10 bg-surface-subtle px-3 py-1 text-[12px] font-medium text-foreground/85 dark:border-white/10 dark:bg-white/5"
+                  className="bg-surface-subtle text-foreground/85 rounded-full border border-black/10 px-3 py-1 text-[12px] font-medium dark:border-white/10 dark:bg-white/5"
                 >
                   {tag}
                 </span>
@@ -912,7 +1005,7 @@ function ProjectModal({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring inline-flex items-center gap-2 rounded-xl border border-black/15 bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
+                className="focus-ring bg-surface text-foreground hover:bg-surface-subtle inline-flex items-center gap-2 rounded-xl border border-black/15 px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
                 GitHub

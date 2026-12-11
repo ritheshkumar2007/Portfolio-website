@@ -62,7 +62,12 @@ const PHOTOS = [
   },
 ] as const;
 
-const SPRING = { type: "spring", stiffness: 220, damping: 26, mass: 0.7 } as const;
+const SPRING = {
+  type: "spring",
+  stiffness: 220,
+  damping: 26,
+  mass: 0.7,
+} as const;
 
 function subscribeMobileQuery(callback: () => void): () => void {
   const mql = window.matchMedia("(max-width: 767px)");
@@ -163,7 +168,9 @@ function CollectorCard({
     spotlight.set(0);
   };
 
-  const effectiveZ = dragging ? stackZ + 50 : Math.max(stackZ, hovered ? 20 : 1);
+  const effectiveZ = dragging
+    ? stackZ + 50
+    : Math.max(stackZ, hovered ? 20 : 1);
 
   return (
     <motion.div
@@ -173,8 +180,8 @@ function CollectorCard({
       variants={{
         hidden: {
           opacity: 0,
-          scale: 0.94,
-          y: 38,
+          scale: 0.96,
+          y: 28,
           rotate: photo.rotate + (index % 2 ? -7 : 7),
         },
         visible: {
@@ -250,7 +257,7 @@ function CollectorCard({
             fill
             sizes="(max-width: 767px) 68vw, (max-width: 1100px) 16vw, 205px"
             draggable={false}
-            className="select-none object-cover"
+            className="object-cover select-none"
           />
         </motion.span>
       </motion.div>
@@ -264,7 +271,7 @@ export function PolaroidStrip(): ReactNode {
   const isMobile = useSyncExternalStore(
     subscribeMobileQuery,
     getMobileSnapshot,
-    getMobileServerSnapshot,
+    getMobileServerSnapshot
   );
   const topZRef = useRef(25);
   const [zMap, setZMap] = useState<Record<string, number>>({});
@@ -301,7 +308,7 @@ export function PolaroidStrip(): ReactNode {
           x: reducedMotion || isMobile ? 0 : smoothTravel,
           rotate: reducedMotion || isMobile ? 0 : smoothTilt,
         }}
-        initial={reducedMotion ? false : "hidden"}
+        initial={reducedMotion ? "visible" : "hidden"}
         {...(reducedMotion ? {} : { whileInView: "visible" })}
         viewport={BLUEPRINT_VIEWPORT}
       >

@@ -59,7 +59,7 @@ export function ContactButton({
         scale: { type: "spring", stiffness: 400, damping: 25 },
       }}
       style={{ borderRadius: 12 }}
-      className="focus-ring relative inline-flex h-11 max-w-full cursor-pointer items-center justify-center overflow-hidden bg-foreground px-4 text-sm font-medium text-background sm:px-5"
+      className="focus-ring bg-foreground text-background relative inline-flex h-12 max-w-full cursor-pointer items-center justify-center overflow-hidden px-5 text-base font-medium sm:px-6"
     >
       <motion.span
         layout="position"

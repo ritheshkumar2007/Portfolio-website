@@ -9,6 +9,8 @@ import type { ReactNode } from "react";
 import { ContactCardCtas } from "./contact-card-ctas";
 import {
   BLUEPRINT_EASE,
+  BLUEPRINT_REVEAL_ACTIVE,
+  BLUEPRINT_REVEAL_INITIAL,
   BLUEPRINT_SPRING,
   BLUEPRINT_VIEWPORT,
   BlueprintCardFrame,
@@ -24,9 +26,12 @@ export function ContactCard(): ReactNode {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section id="contact" className="mx-auto my-2 w-full max-w-[1080px] scroll-mt-20 px-4 sm:my-4 sm:px-6 lg:px-8">
+    <section
+      id="contact"
+      className="mx-auto my-8 w-full max-w-[1320px] scroll-mt-20 px-4 sm:my-10 sm:px-6 lg:my-16 lg:px-12"
+    >
       <BlueprintCardFrame radius={32}>
-        <div className="relative w-full overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgba(10,10,10,0.1)] dark:border-foreground/8 dark:bg-background dark:shadow-sm">
+        <div className="bg-surface dark:border-foreground/8 dark:bg-background relative w-full overflow-hidden rounded-4xl border border-[rgba(10,10,10,0.08)] p-1.5 shadow-[0_12px_32px_-12px_rgba(10,10,10,0.1)] dark:shadow-sm">
           <div className="relative w-full overflow-hidden rounded-[1.6rem]">
             <div
               aria-hidden="true"
@@ -39,37 +44,52 @@ export function ContactCard(): ReactNode {
               <ShaderFlow scale={3} brightness={3} />
             </div>
 
-            <div className="relative grid gap-8 p-6 sm:gap-10 sm:p-7 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-6 md:p-6">
+            <div className="relative grid gap-8 p-8 sm:gap-10 sm:p-10 md:grid-cols-[1.2fr_1fr] md:items-stretch md:gap-8 md:p-10">
               <div className="flex flex-col gap-5">
                 <motion.h2
-                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion
+                      ? BLUEPRINT_REVEAL_ACTIVE
+                      : BLUEPRINT_REVEAL_INITIAL
+                  }
+                  whileInView={BLUEPRINT_REVEAL_ACTIVE}
                   viewport={BLUEPRINT_VIEWPORT}
-                  transition={{ duration: 0.5, ease: BLUEPRINT_EASE }}
-                  className="font-serif text-[2.25rem] font-medium leading-[1.05] tracking-tight text-foreground will-change-transform sm:text-[2.75rem] lg:text-[3.25rem]"
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.5,
+                    ease: BLUEPRINT_EASE,
+                  }}
+                  className="text-foreground font-serif text-[2.5rem] leading-[1.05] font-medium tracking-tight will-change-transform sm:text-[3rem] lg:text-[3.75rem]"
                 >
                   Let&rsquo;s connect
                 </motion.h2>
                 <motion.p
-                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion
+                      ? BLUEPRINT_REVEAL_ACTIVE
+                      : BLUEPRINT_REVEAL_INITIAL
+                  }
+                  whileInView={BLUEPRINT_REVEAL_ACTIVE}
                   viewport={BLUEPRINT_VIEWPORT}
                   transition={{
-                    duration: 0.5,
+                    duration: reducedMotion ? 0 : 0.5,
                     delay: reducedMotion ? 0 : 0.04,
                     ease: BLUEPRINT_EASE,
                   }}
-                  className="mb-6 max-w-[29ch] text-[18px] leading-[1.4] tracking-tight text-muted-foreground will-change-transform sm:text-[22px]"
+                  className="text-muted-foreground mb-8 max-w-[34ch] text-[20px] leading-[1.5] tracking-tight will-change-transform sm:text-[24px]"
                 >
                   Open to freelance projects, internships, and collaborative
                   opportunities in Chennai and remotely.
                 </motion.p>
                 <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion
+                      ? BLUEPRINT_REVEAL_ACTIVE
+                      : BLUEPRINT_REVEAL_INITIAL
+                  }
+                  whileInView={BLUEPRINT_REVEAL_ACTIVE}
                   viewport={BLUEPRINT_VIEWPORT}
                   transition={{
-                    duration: 0.45,
+                    duration: reducedMotion ? 0 : 0.45,
                     delay: reducedMotion ? 0 : 0.08,
                     ease: BLUEPRINT_EASE,
                   }}
@@ -80,11 +100,19 @@ export function ContactCard(): ReactNode {
               </div>
 
               <motion.div
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={
+                  reducedMotion
+                    ? BLUEPRINT_REVEAL_ACTIVE
+                    : BLUEPRINT_REVEAL_INITIAL
+                }
+                whileInView={BLUEPRINT_REVEAL_ACTIVE}
                 viewport={BLUEPRINT_VIEWPORT}
-                transition={{ ...BLUEPRINT_SPRING, delay: reducedMotion ? 0 : 0.06 }}
-                className="flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border border-[rgba(10,10,10,0.08)] bg-surface-subtle p-5 will-change-transform sm:p-8 dark:border-foreground/8 dark:bg-background"
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : { ...BLUEPRINT_SPRING, delay: 0.06 }
+                }
+                className="bg-surface-subtle dark:border-foreground/8 dark:bg-background flex flex-col items-center justify-center gap-6 rounded-[1.1rem] border border-[rgba(10,10,10,0.08)] p-5 will-change-transform sm:p-8"
               >
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                   {[
@@ -116,11 +144,15 @@ export function ContactCard(): ReactNode {
                   ].map((item, idx) => (
                     <motion.div
                       key={item.label}
-                      initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                      whileInView={{ opacity: 1, y: 0 }}
+                      initial={
+                        reducedMotion
+                          ? BLUEPRINT_REVEAL_ACTIVE
+                          : BLUEPRINT_REVEAL_INITIAL
+                      }
+                      whileInView={BLUEPRINT_REVEAL_ACTIVE}
                       viewport={BLUEPRINT_VIEWPORT}
                       transition={{
-                        duration: 0.4,
+                        duration: reducedMotion ? 0 : 0.4,
                         delay: reducedMotion ? 0 : 0.1 + idx * 0.04,
                         ease: BLUEPRINT_EASE,
                       }}
@@ -142,20 +174,24 @@ export function ContactCard(): ReactNode {
                   ))}
                 </div>
                 <motion.div
-                  initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={
+                    reducedMotion
+                      ? BLUEPRINT_REVEAL_ACTIVE
+                      : BLUEPRINT_REVEAL_INITIAL
+                  }
+                  whileInView={BLUEPRINT_REVEAL_ACTIVE}
                   viewport={BLUEPRINT_VIEWPORT}
                   transition={{
-                    duration: 0.45,
+                    duration: reducedMotion ? 0 : 0.45,
                     delay: reducedMotion ? 0 : 0.24,
                     ease: BLUEPRINT_EASE,
                   }}
                   className="flex flex-col items-center gap-1 text-center will-change-transform"
                 >
-                  <p className="text-[13px] tracking-tight text-foreground/80">
+                  <p className="text-foreground/80 text-[13px] tracking-tight">
                     2026 &copy; {profile.name}
                   </p>
-                  <p className="text-[12px] tracking-tight text-muted-foreground">
+                  <p className="text-muted-foreground text-[12px] tracking-tight">
                     All Rights Reserved.
                   </p>
                 </motion.div>
@@ -176,7 +212,10 @@ function SocialIcon({
 }: {
   href: string;
   label: string;
-  lucideIcon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  lucideIcon?: React.ComponentType<{
+    className?: string;
+    strokeWidth?: number;
+  }>;
   imageSrc?: string;
 }): ReactNode {
   const reducedMotion = useReducedMotion();
@@ -194,11 +233,15 @@ function SocialIcon({
       <Link
         href={href}
         aria-label={label}
-        className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#0A0A0A] bg-surface text-[#0A0A0A] shadow-[0_1px_3px_rgba(10,10,10,0.06)] transition-colors hover:bg-[#0A0A0A]/5 dark:border-foreground/15 dark:bg-background dark:text-foreground/80 dark:shadow-none dark:hover:border-foreground/35 dark:hover:text-foreground"
+        className="focus-ring bg-surface dark:border-foreground/15 dark:bg-background dark:text-foreground/80 dark:hover:border-foreground/35 dark:hover:text-foreground inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#0A0A0A] text-[#0A0A0A] shadow-[0_1px_3px_rgba(10,10,10,0.06)] transition-colors hover:bg-[#0A0A0A]/5 dark:shadow-none"
         {...props}
       >
         {LucideIcon ? (
-          <LucideIcon className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+          <LucideIcon
+            className="h-5 w-5"
+            strokeWidth={2.5}
+            aria-hidden="true"
+          />
         ) : imageSrc ? (
           <Image
             src={imageSrc}

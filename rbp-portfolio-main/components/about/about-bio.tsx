@@ -68,7 +68,7 @@ export function AboutBio(): ReactNode {
             <motion.p {...itemProps(3)} className="will-change-transform">
               I also containerize, deploy, and maintain applications using{" "}
               <strong className="text-foreground font-semibold">
-                AWS, Azure, Docker, Kubernetes, Jenkins, and Toggl
+                AWS, Azure, Docker, Kubernetes, Jenkins, and Git
               </strong>{" "}
               workflows—and I&rsquo;m open to{" "}
               <strong className="text-foreground font-semibold">

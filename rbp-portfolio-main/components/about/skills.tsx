@@ -22,7 +22,7 @@ const SKILLS = [
   "Cloud (AWS & Azure)",
   "Docker & Kubernetes",
   "CI/CD with Jenkins",
-  "Git & Toggl Workflows",
+  "Git & DevOps Workflows",
 ];
 
 export function Skills(): ReactNode {

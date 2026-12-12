@@ -232,15 +232,6 @@ export function Hero(): ReactNode {
                 Find me on
               </span>
               <a
-                aria-label="GitHub profile"
-                href={profile.socials.github}
-                target="_blank"
-                rel="noreferrer"
-                className="focus-ring border-foreground/10 text-foreground/75 hover:border-foreground/25 hover:bg-foreground/5 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
-              >
-                <Github aria-hidden="true" className="h-4 w-4" />
-              </a>
-              <a
                 aria-label="LinkedIn profile"
                 href={profile.socials.linkedin}
                 target="_blank"
@@ -248,6 +239,15 @@ export function Hero(): ReactNode {
                 className="focus-ring border-foreground/10 text-foreground/75 hover:border-foreground/25 hover:bg-foreground/5 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
               >
                 <Linkedin aria-hidden="true" className="h-4 w-4" />
+              </a>
+              <a
+                aria-label="GitHub profile"
+                href={profile.socials.github}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-ring border-foreground/10 text-foreground/75 hover:border-foreground/25 hover:bg-foreground/5 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors"
+              >
+                <Github aria-hidden="true" className="h-4 w-4" />
               </a>
             </motion.div>
           </motion.div>

@@ -3,6 +3,7 @@
 import {
   Bot,
   Box,
+  Code2,
   Database,
   FileSearch,
   Infinity as InfinityIcon,
@@ -685,12 +686,13 @@ function ChipIcon({
   chip: Chip;
   sizeClass: string;
 }): ReactNode {
-  if (chip.lucideIcon) {
-    const Icon = chip.lucideIcon;
+  const [iconFailed, setIconFailed] = useState(false);
+  if (chip.lucideIcon || iconFailed) {
+    const Icon = chip.lucideIcon ?? Code2;
     return (
       <Icon
         className={sizeClass}
-        {...(chip.iconColor ? { style: { color: chip.iconColor } } : {})}
+        style={{ color: chip.iconColor ?? "#64748B" }}
         strokeWidth={2.2}
         aria-hidden="true"
       />
@@ -704,6 +706,7 @@ function ChipIcon({
       height={16}
       className={sizeClass}
       draggable={false}
+      onError={() => setIconFailed(true)}
     />
   );
 }
